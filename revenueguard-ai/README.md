@@ -48,12 +48,13 @@ The generator writes data locally. Do not commit generated datasets or credentia
 
 ### Input reliability before financial calculations
 
-The billing control now validates the four datasets it consumes before building
-lookup dictionaries. Duplicate product/item keys, invoice IDs or item-period
+The billing control validates its six input datasets (customers, contracts,
+products, contract items, usage and invoices) before building lookup dictionaries. Duplicate product/item keys, invoice IDs or item-period
 keys fail explicitly instead of silently keeping the last CSV row. It also
 checks required headers/attributes, CSV row shape, real YYYY-MM periods,
 nonnegative integer quantities/charges, positive tariffs/committed quantities,
-supported billing models, item/product references and invoice-to-usage evidence.
+supported billing models, customer/contract/item/product references, contract
+monthly validity and invoice-to-usage evidence.
 
 Structural corruption raises `ValueError` before a result is returned. This is a
 fail-closed local control, not a quarantine workflow. Missing invoices remain
@@ -62,9 +63,13 @@ analysis. The original expected/actual/exposure calculations are unchanged for
 valid input. The Python engine bundled in the browser page is synchronized and
 checked against the local module.
 
-Scope is deliberately limited: this does not validate contract-to-customer
-relationships, contract dates, journal reconciliation, source completeness,
-multiple invoices per item-month, credits or multiple currencies. Those require
+Contract start/end periods use valid YYYY-MM values and inclusive boundaries.
+Reversed ranges and usage outside the linked contract window fail before financial
+results are returned. A contract starting and ending in January permits January.
+This is monthly validity, not daily proration, amendments or effective-dated prices.
+
+Scope remains limited: this does not validate journal reconciliation, source
+completeness, multiple invoices per item-month, credits or multiple currencies. Those require
 separate contracts and controls. See the [detailed input boundary](docs/data-model.md#runtime-input-boundary).
 
 ### External testing

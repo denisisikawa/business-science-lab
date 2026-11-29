@@ -43,15 +43,17 @@ No real customer names, identifiers, documents, contracts, bank information or e
 
 ## Runtime input boundary
 
-Before reconciliation, the sandbox validates only `products`, `contract_items`,
-`service_usage` and `invoice_items`, the datasets actually consumed by this
-expected-versus-billed control:
+Before reconciliation, the sandbox validates `customers`, `contracts`, `products`,
+`contract_items`, `service_usage` and `invoice_items`. Customer and contract data
+provide independent references and monthly validity for billing evidence:
 
 | Input | Required uniqueness | Additional checks |
 |---|---|---|
+| Customers | customer_id | Nonblank segment; canonical identifier |
+| Contracts | contract_id | Known customer; valid start/end YYYY-MM; start <= end |
 | Products | product_id | Name/model present; model recurring or metered; positive integer catalog tariff |
-| Contract items | item_id | Contract ID present; known product; positive integer price and committed quantity |
-| Usage | item_id × period | Known item; valid YYYY-MM; nonnegative integer delivered quantity |
+| Contract items | item_id | Known contract and product; positive integer price and committed quantity |
+| Usage | item_id × period | Known item; valid YYYY-MM inside the linked contract window; nonnegative integer delivered quantity |
 | Invoice items | invoice_item_id AND item_id × period | Known item; matching usage evidence; nonnegative integer billed cents |
 
 All required attributes must be nonblank. Identity/reference fields must not
@@ -71,8 +73,10 @@ of disappearing from totals. Multiple invoices per item-period are unsupported
 by this flattened model, even if they might be legitimate in another billing
 system; supporting them needs a different grain and aggregation policy.
 
-Contract/customer references and validity dates are not validated here, nor is
-journal agreement. The manifest's currency is a synthetic scenario declaration,
+Customer, contract and item references are validated, including unreferenced
+records in those input files. Contract bounds are inclusive monthly periods;
+usage before/after the linked contract fails explicitly. Invoice period is already
+linked to valid usage. Journal agreement is not validated. The manifest's currency is a synthetic scenario declaration,
 not a multi-currency parser. No source completeness or freshness is inferred from
 the rows received. Ground truth remains evaluation-only and is not read by the
 billing detector.
@@ -81,3 +85,17 @@ Tests deliberately corrupt keys, references, periods, numeric domains, attribute
 and CSV shape, preserve the missing/zero-billing business cases, and check equality
 of local and browser-embedded Python source. This source parity check is not a
 fresh execution of Pyodide or a production browser integration test.
+
+### Contract-window examples
+
+- Contract 2025-01 to 2025-02: usage in either January or February is valid.
+- Contract 2025-01 to 2025-01: January is valid; February is outside the window.
+- Start after end or malformed periods: structural error before calculation.
+- Item linked to an unknown contract, or contract linked to an unknown customer:
+  explicit referential-integrity error, not a missing-billing finding.
+
+The control checks only received usage against a contract window. It does not
+expand all active contracts into an expected delivery calendar, infer missing
+usage or implement daily proration, cancellations, amendments or price history.
+Do not interpret a passed window check as source completeness or revenue recognition
+compliance. Ground truth is still evaluation-only.

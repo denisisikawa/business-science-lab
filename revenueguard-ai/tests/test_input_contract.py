@@ -106,6 +106,43 @@ class InputContractTests(unittest.TestCase):
         self.assertEqual(result['rows'][0]['defect'],'UNDERBILLING')
         self.assertGreater(result['rows'][0]['gap'],0)
 
+    def test_customer_and_contract_keys_are_unique(self):
+        for table in ('customers','contracts'):
+            with self.subTest(table=table):
+                self.invalid(table,lambda rows:rows.append(rows[0].copy()),'duplicate_key')
+
+    def test_contract_customer_reference_is_required(self):
+        self.invalid('contracts',lambda rows:rows[0].update(customer_id='unknown'),'unknown_customer')
+        self.invalid('contracts',lambda rows:rows[0].update(customer_id=' padded '),'noncanonical_customer_id')
+
+    def test_contract_item_reference_is_required(self):
+        self.invalid('contract_items',lambda rows:rows[0].update(contract_id='unknown'),'unknown_contract')
+
+    def test_contract_months_are_valid(self):
+        for field in ('start_period','end_period'):
+            for value in ('2025-13','2025-1','0000-01','2025-01-01'):
+                with self.subTest(field=field,value=value):
+                    self.invalid('contracts',lambda rows:rows[0].update({field:value}),'invalid_'+field)
+
+    def test_reversed_contract_range_fails(self):
+        self.invalid('contracts',lambda rows:rows[0].update(start_period='2025-03',end_period='2025-01'),'invalid_period_range')
+
+    def test_usage_before_contract_start_fails(self):
+        self.invalid('contracts',lambda rows:rows[0].update(start_period='2025-02'),'outside_contract_period')
+
+    def test_usage_after_contract_end_fails(self):
+        self.invalid('contracts',lambda rows:rows[0].update(end_period='2025-01'),'outside_contract_period')
+
+    def test_single_month_contract_includes_its_boundary(self):
+        # Restrict the complete fixture to January; both ends are inclusive.
+        self.edit('contracts',lambda rows:[row.update(start_period='2025-01',end_period='2025-01') for row in rows])
+        for table in ('service_usage','invoice_items'):
+            self.edit(table,lambda rows:rows.__setitem__(slice(None),[row for row in rows if row['period']=='2025-01']))
+        result=reconcile(self.root)
+        self.assertGreater(result['expected'],0)
+        self.assertEqual(result['actual'],result['expected'])
+        self.assertEqual(result['rows'],[])
+
     def test_local_and_browser_engine_source_are_identical(self):
         project=Path(__file__).resolve().parents[1]
         html=(project.parent/'docs/revenueguard-sandbox/index.html').read_text(encoding='utf-8')
