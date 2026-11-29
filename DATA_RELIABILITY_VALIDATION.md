@@ -151,3 +151,20 @@ no new accuracy, scale or business savings claim is made.
 
 Before this work, the clean checkout was fast-forwarded to 84309d4 to preserve
 recent portfolio design changes. The patch changes no layout or visual assets.
+
+## RevenueGuard references and monthly validity — 2026-11-29
+
+The existing input gate now loads six datasets and validates customer → contract
+→ item references in addition to product/usage/invoice constraints. Customer and
+contract keys must be unique, IDs canonical, start/end actual YYYY-MM periods,
+and start <= end. Usage must lie within its linked contract's inclusive monthly
+window; invalid evidence fails before results are returned. A one-month contract
+accepts its boundary month. This does not infer missing delivery, implement daily
+proration/amendments/price history or validate journal/revenue-recognition policy.
+
+Local RevenueGuard unittest: 23 methods passed, including eight new methods.
+Root pytest: 117 passed, one optional Spark skip, 38 subtests passed. Banking:
+576 simulation checks passed. Portfolio HTML validation and main/RevenueGuard
+JavaScript syntax checks passed. Local and embedded Python source parity passed;
+a live Pyodide session was not executed. The browser layout and portfolio design
+were preserved. Consult the corresponding PR/merge workflow for CI results.

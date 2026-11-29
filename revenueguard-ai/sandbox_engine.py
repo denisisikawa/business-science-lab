@@ -18,7 +18,7 @@ def read(root, name, required=()):
         return rows
 
 
-def validated_rows(root, name, fields, keys, integer_fields=(), positive_fields=(), period=False):
+def validated_rows(root, name, fields, keys, integer_fields=(), positive_fields=(), period=False, period_fields=()):
     """Fail closed before indexing: a duplicate must never silently overwrite a fact."""
     rows = read(root, name, fields)
     seen = [set() for _ in keys]
@@ -31,7 +31,7 @@ def validated_rows(root, name, fields, keys, integer_fields=(), positive_fields=
             if not isinstance(value, str) or not value.strip():
                 reject("missing_" + field)
         # Keys and references must already be canonical; don't repair identity silently.
-        for field in set(field for key in keys for field in key) | ({"product_id", "contract_id", "item_id"} & set(fields)):
+        for field in set(field for key in keys for field in key) | ({"product_id", "contract_id", "item_id", "customer_id"} & set(fields)):
             if row[field] != row[field].strip():
                 reject("noncanonical_" + field)
         for key, values in zip(keys, seen):
@@ -44,19 +44,28 @@ def validated_rows(root, name, fields, keys, integer_fields=(), positive_fields=
                 reject("invalid_" + field)
             if field in positive_fields and int(row[field]) == 0:
                 reject("nonpositive_" + field)
-        if period:
-            value = row["period"]
+        for field in (("period",) if period else ()) + tuple(period_fields):
+            value = row[field]
             try:
                 if not re.fullmatch(r"[0-9]{4}-[0-9]{2}", value):
                     raise ValueError()
                 date.fromisoformat(value + "-01")
             except ValueError:
-                reject("invalid_period")
+                reject("invalid_" + field)
     return rows
 
 
 def reconciliation_inputs(root):
-    """Validate only the four datasets actually consumed by this billing control."""
+    """Validate billing inputs plus customer/contract references and monthly validity."""
+    customers = validated_rows(root, "customers", ("customer_id", "segment"), (("customer_id",),))
+    contracts = validated_rows(root, "contracts", ("contract_id", "customer_id", "start_period", "end_period"),
+                               (("contract_id",),), period_fields=("start_period", "end_period"))
+    customers = {row["customer_id"] for row in customers}
+    contracts = {row["contract_id"]: row for row in contracts}
+    if any(row["customer_id"] not in customers for row in contracts.values()):
+        raise ValueError("contracts: unknown_customer")
+    if any(row["start_period"] > row["end_period"] for row in contracts.values()):
+        raise ValueError("contracts: invalid_period_range")
     products = validated_rows(root, "products", ("product_id", "name", "billing_model", "unit_price_cents"),
                               (("product_id",),), ("unit_price_cents",), ("unit_price_cents",))
     items = validated_rows(root, "contract_items", ("item_id", "contract_id", "product_id", "unit_price_cents", "quantity"),
@@ -70,12 +79,18 @@ def reconciliation_inputs(root):
     for row in products.values():
         if row["billing_model"] not in ("recurring", "metered"):
             raise ValueError("products: invalid_billing_model")
+    if any(row["contract_id"] not in contracts for row in items.values()):
+        raise ValueError("contract_items: unknown_contract")
     if any(row["product_id"] not in products for row in items.values()):
         raise ValueError("contract_items: unknown_product")
     if any(row["item_id"] not in items for row in usage):
         raise ValueError("service_usage: unknown_item")
     if any(row["item_id"] not in items for row in invoices):
         raise ValueError("invoice_items: unknown_item")
+    for row in usage:
+        contract = contracts[items[row["item_id"]]["contract_id"]]
+        if not contract["start_period"] <= row["period"] <= contract["end_period"]:
+            raise ValueError("service_usage: outside_contract_period")
     delivered = {(row["item_id"], row["period"]) for row in usage}
     if any((row["item_id"], row["period"]) not in delivered for row in invoices):
         raise ValueError("invoice_items: missing_usage_evidence")
