@@ -256,3 +256,34 @@ este caso local. Não há certificação ou implantação empresarial reivindica
 **Confidencialidade:** dados, entidades e resultados são fictícios. Este trabalho
 é independente do Bradesco e de qualquer empregador. Não publique credenciais,
 arquitetura interna, dados de clientes ou capturas confidenciais.
+
+## Contratos executáveis de saída — 2026-12-01
+
+Os dois modelos SQL agora declaram todas as colunas e tipos em
+[models/schema.yml](models/schema.yml), com `contract.enforced: true`.
+O staging mantém `amount_brl` e o mart mantém `total_amount_brl` como
+`decimal(18,2)`. Tipos são nativos de DuckDB (`alias_types: false`);
+a migração de adaptador exige revisão e nova validação.
+
+O contrato protege a interface consumida por relatórios. Ele complementa os
+22 testes de dados, a reconciliação por grupo e a cobertura independente.
+Não valida sozinho a classificação financeira nem a completude da origem.
+
+Reprodução após instalar as dependências do laboratório:
+
+```bash
+python scripts/check_model_contract_mutations.py
+```
+
+O verificador copia o projeto para uma pasta temporária e executa dbt de verdade.
+Comprova a rejeição de três alterações incompatíveis no mart: renomear a coluna
+monetária, trocar DECIMAL por DOUBLE e acrescentar coluna não declarada. Após
+cada rejeição, verifica que os 18 grupos anteriormente materializados permanecem
+iguais; depois restaura o SQL e confirma uma nova execução válida. Não altera o
+banco ou perfil de trabalho do usuário. O workflow executa o mesmo verificador.
+
+Evidência local em 01/12/2026: build com 26 nós aprovados (22 testes de dados,
+2 modelos e 2 seeds) e os três casos negativos rejeitados por contrato.
+Isso não comprova rollback global de um pipeline, bloqueio universal de alterações
+de precisão/escala, execução em Databricks ou publicação atômica para Power BI.
+Consulte o workflow da revisão para a evidência de CI.

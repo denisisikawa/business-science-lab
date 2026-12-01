@@ -168,3 +168,22 @@ Root pytest: 117 passed, one optional Spark skip, 38 subtests passed. Banking:
 JavaScript syntax checks passed. Local and embedded Python source parity passed;
 a live Pyodide session was not executed. The browser layout and portfolio design
 were preserved. Consult the corresponding PR/merge workflow for CI results.
+
+## dbt output contracts — 2026-12-01
+
+Both SQL models declare complete enforced output contracts with native DuckDB
+names and alias_types disabled. Monetary outputs remain DECIMAL(18,2). Two
+additional not-null tests cover the mart's center and category dimensions.
+
+Local dbt build: 26 successful nodes (22 data tests, 2 models, 2 seeds).
+The isolated contract verifier runs dbt subprocesses and rejects a renamed
+monetary column, DECIMAL-to-DOUBLE change and undeclared extra column. For each
+rejection it compares the previously built 18-group mart with its baseline;
+restored SQL builds successfully. All mutations occur in a temporary project.
+Existing reconciliation (7 corruptions), reporting coverage (7 cases plus
+3 invalid scopes) and the offsetting-errors example passed again locally.
+
+These contracts do not validate source semantics, enforce every precision/scale
+change across adapters or guarantee a pipeline-wide atomic publication. DuckDB
+execution is not Databricks workspace validation. Consult this revision's workflow
+for CI evidence; no production, savings or performance claim is made.
