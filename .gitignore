@@ -41,3 +41,7 @@ Thumbs.db
 dbt-finance-lab/profiles.yml
 *.duckdb
 *.duckdb.wal
+modernization-lab/node_modules/
+modernization-lab/web/app.js
+modernization-lab/*.sqlite
+modernization-lab/synthetic-export.json

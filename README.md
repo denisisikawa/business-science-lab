@@ -42,10 +42,11 @@ What interests me most is not a dashboard by itself. It's the system behind it: 
 
 ## Featured projects
 
-The portfolio presents **eight independent projects**. Financial records are synthetic; the macroeconomic lab also uses public indicators. The four core engineering projects below are complemented by these interactive cases:
+The portfolio presents **nine independent projects**. Financial records are synthetic; the macroeconomic lab also uses public indicators. The four core engineering projects below are complemented by these cases:
 
 | Case | Business question | Inspect |
 | :-- | :-- | :-- |
+| Modernization Lab | How can requests and reusable services evolve independently? | [React CRUD, API, tests and integration guides](modernization-lab/README.md) · [Case](https://denisisikawa.github.io/business-science-lab/modernization-lab/) · [Portuguese LinkedIn series](modernization-lab/content/linkedin-series.md) |
 | Franchise Expansion Intelligence | Where should a retail software franchise focus acquisition and sales capacity? | [Project](franchise-expansion-lab/README.md) · [Sandbox](https://denisisikawa.github.io/business-science-lab/franchise-expansion-sandbox/) |
 | RevenueGuard AI | Which billing differences need investigation and remediation? | [Project and current scope](revenueguard-ai/README.md) · [Sandbox](https://denisisikawa.github.io/business-science-lab/revenueguard-sandbox/) |
 | Banking Cost Intelligence | How do allocation assumptions affect product costs and unused capacity? | [Model](macro-fpa/synthetic-banking/README.md) · [Sandbox](https://denisisikawa.github.io/business-science-lab/banking-cost-sandbox/) |

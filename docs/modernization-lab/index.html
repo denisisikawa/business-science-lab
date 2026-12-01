@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Laboratório independente de modernização: React CRUD, contratos assíncronos e integração com dados sintéticos.">
+<title>Modernization Lab · Denis Isikawa</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#0b070d;--surface:#170e17;--gold:#e1bf88;--cream:#f9efed;--muted:#baabb5;--line:#704457;font:16px/1.7 'DM Sans',Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 0,#421429,transparent 55%),var(--bg);color:var(--cream)}main,header,footer{max-width:1120px;margin:auto;padding:28px 24px}header{display:flex;justify-content:space-between;gap:24px;border-bottom:1px solid var(--line)}a{color:var(--gold);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:5px}.eyebrow{color:var(--gold);font-weight:700;font-size:.875rem;letter-spacing:.1em}h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1.12;letter-spacing:-.05em;max-width:900px;margin:24px 0}h2{font-size:clamp(1.6rem,3vw,2.2rem);line-height:1.25;margin-top:0}h3{font-size:1.15rem}p{max-width:78ch}.lead{color:#e7cbd6;font-size:1.2rem;max-width:760px}.button{display:inline-block;background:var(--gold);color:#25121e;text-decoration:none;font-weight:700;padding:12px 20px;border-radius:9px;margin:12px 12px 12px 0}.button.secondary{background:transparent;color:var(--gold);border:1px solid var(--line)}section{padding:40px 0;border-bottom:1px solid var(--line)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:24px}.card p{color:var(--muted)}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;list-style:none;padding:0}.flow li{border:1px solid var(--line);padding:20px 16px;border-radius:12px;background:#25121e}.flow strong,.flow span{display:block}.flow span{color:#e7cbd6;font-size:.9rem;margin-top:8px}.boundary{padding:24px;border:1px dashed #baabb5;border-radius:16px}.boundary>p{margin-top:0;color:var(--gold)}pre{padding:20px;border:1px solid var(--line);background:#170e17;border-radius:12px;overflow:auto;font-size:1rem}summary{cursor:pointer;color:var(--gold);padding:12px 0}.note,footer{color:var(--muted)}li{margin-bottom:8px}@media(max-width:720px){.grid,.flow{grid-template-columns:1fr}header{flex-wrap:wrap}section{padding:30px 0}h1{font-size:2.6rem}}
+</style>
+</head>
+<body>
+<header><a href="../index.html">Denis Isikawa · Portfólio</a><a href="#reproduzir">Reproduzir o laboratório</a></header>
+<main>
+<p class="eyebrow">ARQUITETURA DE APLICAÇÕES · ENGENHARIA DE DADOS</p>
+<h1>Modernização com contratos claros.</h1>
+<p class="lead">Uma demonstração independente para explorar React CRUD, solicitações assíncronas e integração de dados com comportamento verificável.</p>
+<p class="note">Somente dados sintéticos. Sem implantação empresarial, métricas de cliente ou conexão automática com serviços em nuvem.</p>
+<a class="button" href="https://github.com/denisisikawa/business-science-lab/tree/main/modernization-lab">Código e documentação</a>
+<a class="button secondary" href="#arquitetura">Entender a arquitetura</a>
+<section><h2>O problema de uma equipe fictícia</h2><p>Como solicitar um resumo de capacidade, acompanhar o processamento e tratar uma falha sem acoplar toda a regra à interface?</p><p>O laboratório permite criar, editar e excluir pedidos antes da execução. Depois de aceito, cada pedido tem estado e tentativas consultáveis. A escolha de interface e a escolha de processamento podem ser avaliadas separadamente.</p></section>
+<section><h2>Decisões que podem ser inspecionadas</h2><div class="grid">
+<article class="card"><h3>Power Apps ou SPFx/React</h3><p>Avaliar personalização, manutenção, competências, licenças e governança. A demonstração executável usa React independente; a adaptação SPFx está documentada.</p></article>
+<article class="card"><h3>Serviço reutilizável</h3><p>Contrato de entrada, chave contra duplicatas, versão para editar e estado explícito. Aceitar um pedido não significa que o serviço já concluiu.</p></article>
+<article class="card"><h3>Integração de dados</h3><p>Exportação mínima de dados fictícios. Adaptador Graph com testes simulados e notebook Databricks de referência, sem execução em nuvem declarada.</p></article>
+<article class="card"><h3>Engenharia assistida por IA</h3><p>Instruções públicas próprias do laboratório, testes e revisão humana. Nenhum ganho de produtividade é presumido ou atribuído ao Copilot.</p></article>
+</div></section>
+<section id="arquitetura"><h2>O que roda localmente</h2><div class="boundary"><p>Limite da demonstração executável</p>
+<ol class="flow"><li><strong>React CRUD</strong><span>Pedidos fictícios e acompanhamento</span></li><li><strong>API local</strong><span>Valida entrada e retorna 202 com endereço de consulta</span></li><li><strong>SQLite + worker</strong><span>Estado, tentativas e trilha em transação</span></li><li><strong>JSON analítico</strong><span>Serviço, estado e tentativas, sem títulos ou IDs</span></li></ol>
+</div><p>O fluxo mostra a passagem do pedido até a saída analítica. O worker é acionado manualmente para observar sucesso, nova tentativa e falha terminal. O cálculo fictício não envia notificações.</p>
+<details><summary>Evolução possível em nuvem e seus limites</summary><p>Uma API autenticada, outbox, broker e worker idempotente são uma opção de evolução. SPFx, Power Automate, Graph e Databricks exigem adaptação e testes em ambiente autorizado. Uma lista SharePoint não herda as garantias de um broker; esta demo também não implementa mensageria distribuída.</p></details></section>
+<section id="reproduzir"><h2>Reproduzir e revisar</h2><p>Na pasta <code>modernization-lab</code> do repositório, com Python 3.11+ e Node.js 22:</p>
+<pre><code>npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run build
+python -m unittest discover -s tests -v
+python lab.py</code></pre>
+<p>Abra <code>http://127.0.0.1:8765</code>. A aplicação funciona no computador local. Esta página no GitHub Pages apresenta o caso; ela não hospeda a API nem acessa seu tenant.</p><p>A evidência inclui testes de deduplicação, concorrência, conflito de edição, retry, falha terminal, HTTP e paginação Graph simulada. Não houve validação de tenant, workspace, carga ou acessibilidade completa.</p>
+<a href="https://github.com/denisisikawa/business-science-lab/blob/main/modernization-lab/docs/validation.md">Ver escopo da validação</a></section>
+<section><h2>Referências e próximos passos</h2><p>As decisões usam referências públicas Microsoft Learn, PnP, GitHub e Databricks, com limites registrados por integração.</p><ul>
+<li><a href="https://github.com/denisisikawa/business-science-lab/blob/main/modernization-lab/docs/references.md">Fontes verificadas e aplicações</a></li>
+<li><a href="https://github.com/denisisikawa/business-science-lab/blob/main/modernization-lab/docs/architecture.md">Diagramas e decisões de arquitetura</a></li>
+<li><a href="https://github.com/denisisikawa/business-science-lab/blob/main/modernization-lab/docs/governance.md">Governança e limitações</a></li>
+<li><a href="https://github.com/denisisikawa/business-science-lab/blob/main/modernization-lab/content/linkedin-series.md">Série editorial em quatro partes</a></li>
+</ul><p>O próximo passo técnico é escolher uma integração e validar seu contrato num ambiente de desenvolvimento autorizado. Para conversar sobre decisões de arquitetura, <a href="https://www.linkedin.com/in/denisisikawa">entre em contato pelo LinkedIn</a>.</p></section>
+</main><footer>Denis Isikawa · Business Science Lab · Demonstração educacional independente</footer>
+</body></html>
