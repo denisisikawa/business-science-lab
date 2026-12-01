@@ -40,3 +40,6 @@ jobs:
 
       - name: Verify independent reporting coverage detects shared losses
         run: python scripts/check_reporting_scope_mutations.py
+
+      - name: Verify dbt rejects incompatible output contracts in isolation
+        run: python scripts/check_model_contract_mutations.py

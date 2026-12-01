@@ -1,43 +1,86 @@
 version: 2
 models:
-  - name: stg_finance_costs
-    description: Normalized synthetic monthly IT expense entries.
-    columns:
-      - name: record_id
-        data_tests: [unique, not_null]
-      - name: month
-        data_tests: [not_null]
-      - name: cost_center
-        data_tests: [not_null]
-      - name: category
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: ['Cloud', 'Licenses', 'Infrastructure']
-      - name: amount_brl
-        data_tests: [not_null]
-      - name: source_system
-        data_tests: [not_null]
-  - name: fct_monthly_costs
-    description: Aggregation by month, center and expense category.
-    columns:
-      - name: cost_key
-        data_tests: [unique, not_null]
-      - name: month
-        data_tests: [not_null]
-      - name: total_amount_brl
-        data_tests: [not_null]
-      - name: transaction_count
-        data_tests: [not_null]
-
+- name: stg_finance_costs
+  description: Normalized synthetic monthly IT expense entries.
+  columns:
+  - name: record_id
+    data_tests:
+    - unique
+    - not_null
+    data_type: integer
+  - name: month
+    data_tests:
+    - not_null
+    data_type: date
+  - name: cost_center
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: category
+    data_tests:
+    - not_null
+    - accepted_values:
+        arguments:
+          values:
+          - Cloud
+          - Licenses
+          - Infrastructure
+    data_type: varchar
+  - name: amount_brl
+    data_tests:
+    - not_null
+    data_type: decimal(18,2)
+  - name: source_system
+    data_tests:
+    - not_null
+    data_type: varchar
+  config:
+    contract:
+      enforced: true
+      alias_types: false
+- name: fct_monthly_costs
+  description: Aggregation by month, center and expense category.
+  columns:
+  - name: cost_key
+    data_tests:
+    - unique
+    - not_null
+    data_type: varchar
+  - name: month
+    data_tests:
+    - not_null
+    data_type: date
+  - name: cost_center
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: category
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: total_amount_brl
+    data_tests:
+    - not_null
+    data_type: decimal(18,2)
+  - name: transaction_count
+    data_tests:
+    - not_null
+    data_type: bigint
+  config:
+    contract:
+      enforced: true
+      alias_types: false
 seeds:
-  - name: finance_reporting_scope
-    description: Independent synthetic reporting scope, Jan-Mar 2026; every listed group must exist in staging and mart.
-    columns:
-      - name: month
-        data_tests: [not_null]
-      - name: cost_center
-        data_tests: [not_null]
-      - name: category
-        data_tests: [not_null]
+- name: finance_reporting_scope
+  description: Independent synthetic reporting scope, Jan-Mar 2026; every listed group
+    must exist in staging and mart.
+  columns:
+  - name: month
+    data_tests:
+    - not_null
+  - name: cost_center
+    data_tests:
+    - not_null
+  - name: category
+    data_tests:
+    - not_null
