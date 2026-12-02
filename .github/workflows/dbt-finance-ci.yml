@@ -43,3 +43,6 @@ jobs:
 
       - name: Verify dbt rejects incompatible output contracts in isolation
         run: python scripts/check_model_contract_mutations.py
+
+      - name: Verify financial transaction domains reject invalid records
+        run: python scripts/check_transaction_domain_mutations.py
