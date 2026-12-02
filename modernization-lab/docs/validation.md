@@ -22,3 +22,9 @@ O workflow `modernization-lab.yml` repete os testes e build sem credenciais de n
 ## Limitações da verificação
 
 Sem execução de `.sppkg`, fluxo Power Automate, token/endpoint Graph real, notebook Spark/Databricks ou comandos autenticados da CLI. Testes Graph usam transporte simulado. Não foi feita auditoria completa de acessibilidade, teste de carga ou revisão de segurança de produção. Não há medição de ganho operacional ou de IA. A existência de fontes oficiais não valida automaticamente a composição proposta.
+
+## Ampliação da arquitetura de referência
+
+O blueprint, o plano por fases, a análise crítica das fontes e os exemplos JSON descrevem trabalho proposto; não acrescentam recursos cloud à implementação local. As referências novas foram consultadas em 01/12/2026, incluindo o conteúdo público dos artigos e a documentação oficial de suporte/autorização.
+
+Na ampliação, os 11 testes Python existentes passaram novamente. Foram verificados os anchors únicos da página do caso, os recursos locais, a leitura do JSON de interfaces futuras, a estrutura/traduções da página principal e a sintaxe do seu JavaScript. A nova página foi revisada no navegador em desktop e em viewport móvel de 390 × 844; o grid passou para uma coluna e não houve overflow horizontal do documento nessa verificação. Isso não equivale a auditoria completa de acessibilidade ou a teste em todos os dispositivos.

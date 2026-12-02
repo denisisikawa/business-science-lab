@@ -1,0 +1,37 @@
+{
+  "documentType": "proposed-interface-examples",
+  "implementedByLocalRuntime": false,
+  "version": "1.0",
+  "requestExample": {
+    "method": "POST",
+    "path": "/v1/requests",
+    "headers": {"Idempotency-Key": "synthetic-request-001", "Content-Type": "application/json"},
+    "body": {"service": "capacity.summary.v1", "schemaVersion": 1, "inputRef": "synthetic-dataset-001"}
+  },
+  "acceptanceExample": {
+    "status": 202,
+    "headers": {"Location": "/v1/requests/demo-001", "Retry-After": "5"},
+    "body": {"requestId": "demo-001", "status": "accepted", "version": 1}
+  },
+  "messageExample": {
+    "eventId": "synthetic-event-001",
+    "requestId": "demo-001",
+    "service": "capacity.summary.v1",
+    "schemaVersion": 1,
+    "correlationId": "synthetic-correlation-001",
+    "attemptBudget": 3,
+    "inputRef": "synthetic-dataset-001",
+    "createdAt": "2026-12-01T12:00:00Z"
+  },
+  "proposedStates": ["accepted", "queued", "running", "retry-scheduled", "succeeded", "failed", "needs-review", "cancelled"],
+  "invariants": [
+    "Resolve caller identity and authorization from validated tokens, never from untrusted JSON.",
+    "Commit request and outbox atomically before returning acceptance.",
+    "Reuse eventId on outbox republication and deduplicate at the consumer.",
+    "Persist external run identity before acknowledging dispatch; reconcile long-running jobs separately.",
+    "An ambiguous external effect requires investigation before replay.",
+    "Message completion is not business completion.",
+    "Allow only catalogued services, datasets, templates and recipient groups.",
+    "Keep credentials and full payloads out of messages, logs and prompts."
+  ]
+}
