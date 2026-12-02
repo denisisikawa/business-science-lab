@@ -287,3 +287,26 @@ Evidência local em 01/12/2026: build com 26 nós aprovados (22 testes de dados,
 Isso não comprova rollback global de um pipeline, bloqueio universal de alterações
 de precisão/escala, execução em Databricks ou publicação atômica para Power BI.
 Consulte o workflow da revisão para a evidência de CI.
+
+## Domínio das transações mensais — 2026-12-02
+
+Contratos de tipos e `not_null` aceitam texto vazio. O novo
+[teste de domínio](tests/assert_finance_transaction_domains.sql) rejeita centro,
+categoria ou sistema de origem vazios após trim, períodos fora do primeiro dia
+do mês e identificadores não positivos. São regras explícitas deste caso
+fictício mensal; não uma convenção universal para lançamentos financeiros.
+
+Após `dbt build --profiles-dir .`, execute:
+
+```bash
+python scripts/check_transaction_domain_mutations.py
+```
+
+O verificador usa o SQL compilado em DuckDB em memória, anexando o banco original
+somente para leitura. Sete corrupções isoladas são detectadas; um novo rótulo de
+origem não vazio é aceito, sem impor uma lista arbitrária de fornecedores.
+Build local em 02/12/2026: 27 nós aprovados (23 testes, dois modelos, dois seeds).
+O workflow inclui o verificador. Esta verificação não cria cadastro mestre,
+não comprova que o centro está correto, não impede arredondamento anterior ao
+staging e não acrescenta histórico ou integração Databricks. Os controles de
+reconciliação, cobertura e contrato de saída continuam complementares.

@@ -187,3 +187,26 @@ These contracts do not validate source semantics, enforce every precision/scale
 change across adapters or guarantee a pipeline-wide atomic publication. DuckDB
 execution is not Databricks workspace validation. Consult this revision's workflow
 for CI evidence; no production, savings or performance claim is made.
+
+## dbt monthly transaction domains — 2026-12-02
+
+A singular staging test now checks nonblank center/category/source after trim,
+month-start periods and positive transaction IDs. These are explicit synthetic
+monthly input conventions, not universal ledger rules. Types and not-null tests
+alone do not exclude blank source labels. No vendor allowlist is invented.
+
+Local build passed all 27 nodes (23 data tests, two models, two seeds). A new
+compiled-SQL verifier detects seven isolated corruptions in memory and accepts
+a nonblank new source label. The original database is attached read-only.
+This is domain validation, not master-data correctness, source completeness,
+pre-cast monetary precision validation or Databricks workspace evidence.
+The workflow executes this verifier alongside existing financial controls.
+
+The checkout was first synchronized to 641400d, preserving the independent
+Modernization Lab and approved sculpted portfolio artwork. This patch changes
+neither those assets nor the portfolio layout.
+
+Additional local regression: root pytest 128 passed, one optional Spark skip,
+38 subtests passed; Banking 576 comparisons passed; portfolio HTML check passed
+with nine cards. The higher root count includes the pre-existing modernization
+suite; it is not attributed to the new dbt test. No new live-platform test ran.
