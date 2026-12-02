@@ -1,4 +1,4 @@
-# Série LinkedIn — Modernização com contratos claros
+# Série LinkedIn — Modernização com interfaces claras
 
 Quatro rascunhos em português. Publicação exclusivamente manual, após revisão do PR. Sugestão editorial: dois por semana, na ordem abaixo, sem agendamento automático. O link de código usa a branch revisável; após merge, pode ser trocado por `main`. Não publicar um link de GitHub Pages antes de confirmar que a página foi disponibilizada.
 

@@ -23,7 +23,7 @@ export function App() {
   return <main>
     <a href="https://denisisikawa.github.io/business-science-lab/">Portfólio Denis Isikawa</a>
     <p className="eyebrow">LABORATÓRIO INDEPENDENTE · DADOS SINTÉTICOS</p>
-    <h1>Modernização com contratos claros.</h1>
+    <h1>Modernização com interfaces claras.</h1>
     <p>React CRUD + serviço local. Nenhuma conexão com Microsoft 365 ou Databricks é feita nesta tela.</p>
     <form onSubmit={e => { e.preventDefault(); act(async () => {
       const payload = {title, kind};
