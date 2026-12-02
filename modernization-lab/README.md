@@ -1,8 +1,20 @@
 # Modernization Lab
 
-**Demonstração independente · dados sintéticos · React CRUD · serviços assíncronos · integração de dados · engenharia assistida por IA.**
+**Arquitetura de referência proposta · dados sintéticos · Power Apps / SPFx / React · Power Automate · Graph · Databricks · engenharia assistida por IA.**
 
-Uma equipe fictícia precisa solicitar resumos de capacidade, acompanhar falhas e reaproveitar serviços. Este laboratório explora essa decisão com contratos pequenos e comportamento verificável. Não representa uma implantação empresarial, produto Microsoft/PnP ou resultado de cliente. Código, regras e instruções foram escritos para esta demonstração a partir de conceitos públicos; nenhum sistema privado foi usado como fonte.
+Uma equipe fictícia precisa solicitar resumos de capacidade, acompanhar falhas e reaproveitar serviços. Este laboratório explora essa decisão com interfaces pequenas e comportamento verificável. Não representa uma implantação empresarial, produto Microsoft/PnP ou resultado de cliente. Código, regras e instruções foram escritos para esta demonstração a partir de conceitos públicos; nenhum sistema privado foi usado como fonte.
+
+## Explorar a proposta completa
+
+A arquitetura é apresentada como algo que **seria construído e validado**, sem alegar aplicação prévia. A demo local é evidência de uma parte dos comportamentos, não uma implantação da solução completa.
+
+| Material | O que permite avaliar |
+| :-- | :-- |
+| [Blueprint da solução](docs/solution-blueprint.md) | Dois caminhos de implantação, stack, componentes, interfaces e fluxos |
+| [Diagramas de arquitetura](docs/architecture.md) | Contexto, sequência, estados locais e estados futuros |
+| [Viabilidade e fontes](docs/feasibility-and-evidence.md) | Capacidades documentadas, artigos históricos, ressalvas e lacunas de validação |
+| [Plano de implementação](docs/implementation-roadmap.md) | Fases, decisões, segurança, custo, operação e ensaios de falha |
+| [Exemplos de interfaces futuras](specs/cloud-interfaces.json) | Envelope e invariantes propostos; não são endpoints implementados pela demo |
 
 ## Executar em poucos minutos
 

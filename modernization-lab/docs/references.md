@@ -17,4 +17,19 @@ Verificadas em **1 de dezembro de 2026** por consulta às páginas públicas ofi
 | [Azure Architecture Center — Asynchronous Request-Reply](https://learn.microsoft.com/en-us/azure/architecture/patterns/asynchronous-request-reply) | Contrato de aceitação e consulta de estado |
 | [Azure Architecture Center — Queue-Based Load Leveling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling) | Referência para evolução com broker; lista SharePoint e SQLite não herdam essas garantias |
 
-Foram priorizadas fontes primárias; artigos de terceiros citados em conversas anteriores não são evidência necessária para esta implementação. Não há conclusão sobre novidade ou originalidade baseada na ausência de uma solução idêntica em buscas.
+A [análise de viabilidade](feasibility-and-evidence.md) relaciona as fontes com cada decisão e revisita os artigos de Stefan Koch e Ethan Guyant, incluindo limitações de acesso e passos históricos que não seriam adotados. Fontes oficiais atuais orientam requisitos de API e segurança. Não se reivindica novidade ou originalidade por ausência de uma solução idêntica em buscas.
+
+## Fontes adicionais da arquitetura proposta
+
+- [SPFx / APIs protegidas por Entra ID](https://learn.microsoft.com/en-us/sharepoint/dev/spfx/use-aadhttpclient)
+- [Power Automate / child flows](https://learn.microsoft.com/en-us/power-automate/create-child-flows)
+- [Power Automate / tratamento de erros](https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling)
+- [Service Bus / locks e confirmação de entrega](https://learn.microsoft.com/en-us/azure/service-bus-messaging/message-transfers-locks-settlement)
+- [Service Bus / conector](https://learn.microsoft.com/en-us/connectors/servicebus/)
+- [Outbox / referência oficial com Cosmos DB](https://learn.microsoft.com/en-us/azure/architecture/databases/guide/transactional-outbox-cosmos)
+- [Graph / Selected permissions](https://learn.microsoft.com/en-us/graph/permissions-selected-overview)
+- [SharePoint / aposentadoria de Add-Ins e ACS](https://learn.microsoft.com/en-us/sharepoint/dev/sp-add-ins/add-ins-and-azure-acs-retirements-faq)
+- [Databricks / disparo de job](https://docs.databricks.com/api/jobs/v2/run-now)
+- [VS Code / custom instructions](https://code.visualstudio.com/docs/agent-customization/custom-instructions)
+
+As páginas Databricks de IDE/CLI já listadas são do conjunto AWS. O estudo não as apresenta como validação de configuração no Azure; a homologação deve consultar a documentação do ambiente selecionado.

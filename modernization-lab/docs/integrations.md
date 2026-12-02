@@ -1,5 +1,7 @@
 # Integrações opcionais em ambiente de desenvolvimento
 
+O [blueprint da solução](solution-blueprint.md) define responsabilidades e alternativas de implantação. Esta página complementa o desenho com passos de integração.
+
 Nenhum passo abaixo foi executado em tenant ou workspace. Use apenas recursos próprios/autorizados e dados fictícios. Credenciais não entram no Git, nos argumentos de comandos, em prompts ou em logs.
 
 ## SPFx / React / PnP
