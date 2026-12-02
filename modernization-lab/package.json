@@ -1,0 +1,11 @@
+{
+  "name": "independent-modernization-lab",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild frontend/App.jsx --bundle --minify --outfile=web/app.js",
+    "test": "node --test frontend/client.test.cjs"
+  },
+  "dependencies": {"react": "18.3.1", "react-dom": "18.3.1"},
+  "devDependencies": {"esbuild": "0.25.12"}
+}

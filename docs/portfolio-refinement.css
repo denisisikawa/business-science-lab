@@ -248,3 +248,22 @@ html:not(.js) :is(.lang,.menu,.filters) { display: none; }
 @media (hover: none), (prefers-reduced-motion: reduce) {
   .hero .btn:hover { transform: none; }
 }
+
+
+/* Sculpted editorial covers: real HTML titles, decorative responsive artwork. */
+.project-cover-sculpted { background: #140b12; border-color: #704457; }
+.project-cover-sculpted::before { display: none; }
+.project-cover-sculpted .cover-layout { display: flex; flex-direction: column; aspect-ratio: auto; min-height: 0; padding: 0; gap: 0; }
+.project-cover-sculpted .cover-copy { padding: clamp(18px,4cqw,28px); gap: 10px; }
+.project-cover-sculpted .cover-title { font-size: clamp(22px,5.4cqw,34px); line-height: 1.15; letter-spacing: -.035em; }
+.project-cover-sculpted .cover-kicker { font-size: .875rem; line-height: 1.5; }
+.project-cover-sculpted .cover-footer { font-size: .875rem; line-height: 1.5; padding-top: 8px; }
+.project-cover-sculpted .cover-visual { order: -1; width: 100%; align-self: stretch; border: 0; padding: 0; border-radius: 0; background: #140b12; box-shadow: none; overflow: hidden; }
+.project-cover-sculpted .cover-visual img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; }
+.project-accordion { border-color: #704457; background: #140b12; }
+.project-accordion>summary:hover { background: #21111d; }
+.project-accordion>summary:focus-visible { outline-offset: 4px; }
+@media(max-width:730px) {
+  .project-cover-sculpted .cover-copy { padding: 18px; }
+  .project-cover-sculpted .cover-title { font-size: 1.5rem; }
+}
