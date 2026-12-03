@@ -18,3 +18,14 @@ Verificadas em **1 de dezembro de 2026** por consulta às páginas públicas ofi
 | [Azure Architecture Center — Queue-Based Load Leveling](https://learn.microsoft.com/en-us/azure/architecture/patterns/queue-based-load-leveling) | Referência para evolução com broker; lista SharePoint e SQLite não herdam essas garantias |
 
 Foram priorizadas fontes primárias; artigos de terceiros citados em conversas anteriores não são evidência necessária para esta implementação. Não há conclusão sobre novidade ou originalidade baseada na ausência de uma solução idêntica em buscas.
+
+## Artigos e guias complementares — consultados em 2 de dezembro de 2026
+
+- [Ethan Guyant — Elevate Power Automate Error Handling with Centralized Failure Notifications](https://ethanguyant.com/2024/10/28/elevate-power-automate-error-handling-with-centralized-failure-notifications/): notificações reutilizáveis e cadastro centralizado; não é origem do código.
+- [Stefan Koch — From SharePoint to Databricks – and Back](https://www.stefanko.ch/p/databricks-sharepoint-integration/): integração de arquivos via Graph; não é uma fila de solicitações.
+- [Microsoft Learn — Employ robust error handling](https://learn.microsoft.com/en-us/power-automate/guidance/coding-guidelines/error-handling): diagnóstico e notificações.
+- [VS Code — The Coding Harness Behind GitHub Copilot in VS Code](https://code.visualstudio.com/blogs/2026/05/15/agent-harnesses-github-copilot-vscode/): contexto, ferramentas de edição e terminal.
+- [VS Code — Set up a context engineering flow](https://code.visualstudio.com/docs/agents/guides/context-engineering-guide): instruções e contexto reutilizáveis.
+- [VS Code — Use prompt files](https://code.visualstudio.com/docs/agent-customization/prompt-files): prompts estruturados.
+
+A redução da barreira técnica para alterações rotineiras é um objetivo do framework, não um resultado mensurado nem uma dispensa de revisão especializada.
