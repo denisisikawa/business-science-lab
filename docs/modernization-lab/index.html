@@ -53,11 +53,51 @@
 <section id="manutencao-ia"><p class="eyebrow">AI-ASSISTED MAINTENANCE</p><h2>Manutenção e evolução orientadas por linguagem natural</h2><p>O objetivo é democratizar a manutenção de aplicações: um profissional de negócio pode descrever uma necessidade sem dominar React, SPFx, Python ou toda a arquitetura. O LLM recebe contexto explícito sobre o framework, contratos, componentes reutilizáveis e regras do projeto, e propõe alterações que podem ser verificadas.</p>
 <figure class="arch engineering"><figcaption>Da necessidade de negócio à alteração revisada</figcaption><ol class="flow"><li><strong>01 · Solicitação</strong><span>Descrever a mudança em linguagem natural e informar critérios de aceitação.</span></li><li><strong>02 · Contexto do framework</strong><span>Instruções versionadas, componentes, regras, contratos e testes existentes.</span></li><li><strong>03 · LLM + VS Code</strong><span>GitHub Copilot analisa o repositório, propõe edições e pode auxiliar na execução de comandos autorizados.</span></li><li><strong>04 · Validação</strong><span>Revisar diferenças, executar build e testes; encaminhar mudanças críticas à revisão técnica.</span></li></ol><p class="arch-note">O Databricks CLI pode integrar o fluxo de desenvolvimento autorizado pelo terminal. O assistente não é parte da execução da aplicação em produção.</p></figure>
 <div class="grid"><article class="card"><h3>Exemplos de mudanças rotineiras</h3><p>Incluir um campo em formulário, ajustar texto e validações, reorganizar uma tela ou adicionar um filtro usando componentes já existentes.</p></article><article class="card"><h3>Onde permanece a responsabilidade técnica</h3><p>Alterações em permissões, contratos de integração, dados sensíveis, efeitos externos, segurança e implantação exigem avaliação especializada, testes e aprovação conforme o risco.</p></article></div>
-<h3>Exemplo de prompt demonstrativo</h3><pre><code>Consulte as instruções e os componentes do laboratório.
-Adicione um filtro por status à lista de pedidos fictícios.
-Reutilize o padrão visual existente e preserve o contrato da API.
-Apresente as alterações propostas e execute os testes locais.
-Não altere permissões, credenciais nem recursos externos.</code></pre>
+<div class="research-intro" id="prompt-exemplo"><p class="eyebrow">EXEMPLO PRÁTICO · PROMPT REUTILIZÁVEL</p><h3>Da necessidade de negócio à especificação de engenharia</h3><p><strong>Solicitação do usuário:</strong> “Quero filtrar minhas solicitações por status, mantendo as funcionalidades atuais.”</p><p>O prompt abaixo transforma esse pedido em uma tarefa verificável para GitHub Copilot no VS Code. Ele referencia o contexto real do laboratório público, define os limites da alteração e deixa claro o que o assistente deve testar e entregar. Não é uma evidência de execução.</p><p><a href="https://github.com/denisisikawa/business-science-lab/blob/main/.github/prompts/modernization-status-filter.prompt.md" target="_blank" rel="noopener noreferrer">Abrir arquivo de prompt reutilizável no GitHub ↗</a></p><pre id="prompt-status-filter" style="white-space:pre-wrap;overflow-wrap:anywhere"><code># Evolução assistida — filtro de status
+
+## 1. Papel e objetivo
+Atue como engenheiro de software responsável pela manutenção deste laboratório independente. Como usuário de negócio, preciso filtrar as solicitações por status na tela “Acompanhar execução”, sem perder as ações já disponíveis.
+
+## 2. Contexto obrigatório
+Antes de editar, leia:
+- .github/instructions/modernization-lab.instructions.md
+- modernization-lab/README.md
+- modernization-lab/docs/architecture.md
+- modernization-lab/frontend/App.jsx
+- modernization-lab/frontend/client.cjs
+- modernization-lab/frontend/client.test.cjs
+- modernization-lab/package.json
+
+Use o framework existente como fonte de verdade. O frontend React consome GET /api/requests; o backend Python + SQLite mantém o estado das solicitações. A aplicação usa somente dados fictícios.
+
+## 3. Requisitos funcionais
+- Na seção “Acompanhar execução”, adicione um seletor acessível chamado “Filtrar por status”.
+- Opções: Todos (padrão), Pendente (pending), Em nova tentativa (retry), Concluído (succeeded), Falha definitiva (dead).
+- Filtre localmente a lista já carregada, sem novas chamadas à API.
+- Mostre “Nenhuma solicitação com este status.” quando não houver resultados.
+- Preserve o filtro ao atualizar a lista ou executar uma etapa do worker.
+- Mantenha as ações de editar e excluir disponíveis somente para pending com attempts igual a zero.
+
+## 4. Restrições e guardrails
+Reutilize componentes, estilo e convenções existentes. Limite a mudança ao frontend e aos testes necessários. Não altere API, schema SQLite, contratos, idempotência, política de retry, permissões, credenciais ou dependências sem aprovação. Não execute comandos em nuvem, não envie notificações, não faça commit ou deploy. Se houver conflito entre requisitos e arquitetura, explique e peça decisão antes de alterar o contrato.
+
+## 5. Critérios de aceitação
+- Todos exibe todos os registros recebidos da API, na ordem existente.
+- Cada opção exibe exclusivamente registros com o status correspondente.
+- A lista vazia mostra a mensagem definida, sem inventar registros.
+- Atualizações da lista não redefinem o filtro; a interface continua operável por teclado.
+- As regras de edição/exclusão e os testes de idempotência e conflito permanecem válidos.
+- Adicione testes automatizados para todos, cada status e resultado vazio; use o runner existente. Se necessário, extraia a função de filtragem para um módulo puro e inclua os novos testes no script npm test, sem instalar dependências.
+
+## 6. Execução e validação
+Primeiro apresente um plano curto e os arquivos previstos. Depois aplique a menor alteração necessária, inspecione o diff e execute, na pasta modernization-lab:
+  npm test
+  npm run build
+  python -m unittest discover -s tests -v
+Se faltarem dependências, informe o bloqueio; não instale pacotes nem execute comandos externos sem autorização. Faça também uma revisão manual dos estados e da acessibilidade, se o ambiente permitir.
+
+## 7. Entrega esperada
+Responda com resumo da mudança, arquivos alterados, critérios atendidos, resultados reais dos testes, eventuais limitações e roteiro simples para validação pelo usuário. Não declare sucesso em testes não executados. Aguarde revisão humana antes de qualquer publicação.</code></pre><button type="button" id="copy-status-prompt" style="font:inherit;font-weight:700;background:var(--gold);color:#25121e;border:0;padding:10px 16px;border-radius:8px;cursor:pointer">Copiar prompt</button><span id="copy-prompt-feedback" role="status" aria-live="polite" style="margin-left:12px;color:var(--muted)"></span><script>(()=>{const button=document.getElementById('copy-status-prompt');const feedback=document.getElementById('copy-prompt-feedback');button.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('prompt-status-filter').textContent);feedback.textContent='Prompt copiado.';}catch(error){feedback.textContent='Não foi possível copiar automaticamente. Selecione o texto ou abra o arquivo no GitHub.';}});})();</script><p class="note">Para reutilizar: abra o repositório no VS Code e use o arquivo .prompt.md no GitHub Copilot, quando o recurso de prompt files estiver disponível. Os testes e a implementação do filtro são tarefas propostas, não resultados desta publicação.</p></div>
 <p class="note">Acessibilidade à manutenção é um objetivo arquitetural, não uma garantia de que qualquer pessoa possa realizar qualquer mudança sem conhecimento técnico. O ganho de produtividade não foi quantificado e o exemplo não comprova execução do Copilot em ambiente real.</p>
 <p><a href="https://code.visualstudio.com/docs/agents/guides/context-engineering-guide">Guia de Context Engineering no VS Code ↗</a> · <a href="https://code.visualstudio.com/docs/agent-customization/prompt-files">Prompts reutilizáveis ↗</a> · <a href="https://code.visualstudio.com/docs/terminal/basics">Terminal integrado ↗</a></p></section>
 <section id="reproduzir"><h2>Reproduzir e revisar</h2><p>Na pasta <code>modernization-lab</code> do repositório, com Python 3.11+ e Node.js 22:</p>

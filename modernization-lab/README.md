@@ -61,5 +61,6 @@ Serviços permitidos: `summary`, `retry-demo`, `fail-demo`. Títulos têm 1–10
 - [Referências públicas verificadas](docs/references.md)
 - [Quatro publicações para LinkedIn](content/linkedin-series.md)
 - [Verificação e escopo dos testes](docs/validation.md)
+- [Prompt reutilizável: evolução da interface com filtro por status](../.github/prompts/modernization-status-filter.prompt.md) — exemplo de manutenção assistida por LLM, não executado como parte desta documentação.
 
 Próxima iteração: escolher um único ambiente de desenvolvimento autorizado, implementar e testar seu adaptador antes de avaliar qualquer uso real. Para uma conversa técnica, o ponto de partida é discutir qual requisito justifica cada integração.
