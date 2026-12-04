@@ -4,6 +4,9 @@ select
     cast(month as date) as month,
     trim(cost_center) as cost_center,
     trim(category) as category,
-    cast(amount_brl as decimal(18, 2)) as amount_brl,
+    case when {{ finance_amount_is_valid('amount_brl') }}
+        then cast(amount_brl as decimal(18, 2))
+        else error('invalid amount_brl format or precision')
+    end as amount_brl,
     trim(source_system) as source_system
 from {{ ref('finance_costs') }}

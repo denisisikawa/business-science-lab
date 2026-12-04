@@ -46,3 +46,6 @@ jobs:
 
       - name: Verify financial transaction domains reject invalid records
         run: python scripts/check_transaction_domain_mutations.py
+
+      - name: Verify exact monetary input before decimal conversion
+        run: python scripts/check_monetary_input_mutations.py
