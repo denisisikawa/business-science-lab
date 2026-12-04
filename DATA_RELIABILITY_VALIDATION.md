@@ -210,3 +210,31 @@ Additional local regression: root pytest 128 passed, one optional Spark skip,
 38 subtests passed; Banking 576 comparisons passed; portfolio HTML check passed
 with nine cards. The higher root count includes the pre-existing modernization
 suite; it is not attributed to the new dbt test. No new live-platform test ran.
+
+## Exact monetary input before conversion — 2026-12-04
+
+DuckDB locally converted the unguarded string 1.005 to DECIMAL 1.01. Output types
+alone did not prevent this. The seed monetary column is now explicitly VARCHAR;
+a shared macro validates lexical decimal format before staging casts it. The
+raw seed test blocks dbt build descendants; the staging expression also raises
+an error when an invalid monetary value is evaluated. Creating a view alone is
+not a data-validation guarantee. No silent repair/rounding is introduced.
+
+Local dbt build with --full-refresh passed 28 nodes (24 data tests, two models,
+two seeds). An existing seed table retained its old type under ordinary build;
+full refresh was required and is documented for the synthetic local migration.
+The compiled-SQL verifier detects nine invalid inputs and accepts four exact
+values including a negative cent and the DECIMAL boundary. An isolated real dbt
+build with a sub-cent CSV value fails the raw test and skips staging and mart.
+Existing model-contract mutations, reconciliation, coverage and transaction-domain
+verifiers passed again locally. Money syntax acceptance does not change the
+positive-monthly-total policy, implement credits accounting or guarantee sums
+cannot overflow. This is DuckDB evidence, not Databricks/Power BI validation.
+
+The checkout was first synchronized to 0832165, preserving all new modernization
+architecture, sources, maintenance-prompt documentation and portfolio changes.
+
+Root regression: 128 passed, one optional Spark skip, 38 subtests passed.
+Banking: 576 checks passed. Portfolio HTML: nine cards, 425 translated elements,
+13 anchors and 27 local resources validated. No new browser/runtime deployment
+test was executed locally; see this revision's CI for hosted workflow evidence.

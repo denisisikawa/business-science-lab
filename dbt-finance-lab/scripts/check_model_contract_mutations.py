@@ -22,7 +22,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='finance-dbt-contract-') as directory:
         root=Path(directory)
         shutil.copyfile(PROJECT/'dbt_project.yml',root/'dbt_project.yml')
-        for folder in ('models','seeds','tests'):
+        for folder in ('models','seeds','tests','macros'):
             shutil.copytree(PROJECT/folder,root/folder)
         database=root/'contracts.duckdb'
         profile='finance_dbt_lab:\n  target: dev\n  outputs:\n    dev:\n      type: duckdb\n      threads: 1\n      path: '+json.dumps(str(database))+'\n'

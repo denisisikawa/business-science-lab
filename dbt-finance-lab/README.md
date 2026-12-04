@@ -310,3 +310,39 @@ O workflow inclui o verificador. Esta verificação não cria cadastro mestre,
 não comprova que o centro está correto, não impede arredondamento anterior ao
 staging e não acrescenta histórico ou integração Databricks. Os controles de
 reconciliação, cobertura e contrato de saída continuam complementares.
+
+## Precisão monetária antes do cast — 2026-12-04
+
+O contrato `DECIMAL(18,2)` de saída não impede arredondamento na conversão.
+Reprodução local: `cast('1.005' as decimal(18,2))` produz `1.01` no DuckDB.
+Por isso, `finance_costs.amount_brl` agora é carregado como `varchar`, com
+validação antes da conversão: sinal negativo opcional, 1 a 16 dígitos inteiros
+e até duas casas decimais. Nulos, espaços, vírgulas, notação científica,
+valores não finitos, excesso de dígitos e frações de centavo são rejeitados.
+A política é lexical e explícita; não há arredondamento ou reparo automático.
+
+**Migração da base sintética já existente:** a mudança de tipo do seed exige
+recriação local. Um build normal sobre a antiga tabela pode falhar por tipo
+incompatível; isso foi observado e corrigido com o comando abaixo. Faça isso
+somente na base de demonstração, sem dados reais:
+
+```bash
+dbt build --full-refresh --profiles-dir .
+python scripts/check_monetary_input_mutations.py
+```
+
+A macro é compartilhada pelo teste do seed e pela expressão de staging que
+converte o valor: quando avaliada com entrada inválida, essa expressão gera erro
+em vez de arredondar. `dbt build` executa o teste do seed e bloqueia descendentes.
+Criar uma view isoladamente não equivale a validar seus dados; não pule o build.
+
+Evidência local: 28 nós aprovados (24 testes, dois modelos e dois seeds), nove
+entradas inválidas detectadas pelo SQL compilado de ambos os controles e quatro
+valores exatos aceitos, incluindo `-0.01` e o limite `9999999999999999.99`.
+Uma cópia temporária com `1.005` no CSV falha no teste real do dbt e deixa staging
+e mart como `skipped`. Nenhum CSV/banco de trabalho é corrompido pelos exemplos.
+
+O valor negativo é aceito na representação monetária; isso não altera a regra
+existente de total mensal positivo nem implementa política de créditos/estornos.
+Limites de soma, moedas diferentes, cadastros, histórico e execução Databricks
+continuam separados. O caso permanece independente e não incorpora RevenueGuard.
