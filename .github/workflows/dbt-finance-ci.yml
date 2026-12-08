@@ -49,3 +49,6 @@ jobs:
 
       - name: Verify exact monetary input before decimal conversion
         run: python scripts/check_monetary_input_mutations.py
+
+      - name: Verify independent cost-center catalog and references
+        run: python scripts/check_cost_center_mutations.py
