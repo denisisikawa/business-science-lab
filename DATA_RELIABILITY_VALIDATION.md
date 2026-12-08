@@ -238,3 +238,27 @@ Root regression: 128 passed, one optional Spark skip, 38 subtests passed.
 Banking: 576 checks passed. Portfolio HTML: nine cards, 425 translated elements,
 13 anchors and 27 local resources validated. No new browser/runtime deployment
 test was executed locally; see this revision's CI for hosted workflow evidence.
+
+## Independent cost-center references — 2026-12-08
+
+A separate two-row fictional catalog now provides cost-center keys and labels.
+A singular test validates catalog uniqueness/canonical nonblank keys and labels,
+plus references from staging and the independent reporting scope. A shared
+unknown key in both facts and scope is rejected rather than treated as authority.
+The catalog is an independently declared reference, not inferred from facts.
+
+Local dbt build: all 30 nodes passed (25 data tests, two models, three seeds).
+Seven compiled-SQL mutations were detected in memory; a valid renamed label and
+unused declared center were accepted. The source database was attached read-only.
+Existing money-input and output-contract verifiers were run for compatibility.
+An initial CSV newline-format error was corrected before the successful build.
+
+This checks the current snapshot, not effective dates, financial ownership,
+classification semantics, authorization, SCD history or a production foreign-key
+constraint. An entirely empty source/catalog/scope needs separate completeness
+policy. No Databricks runtime validation or employer data is involved.
+
+Root regression: 128 passed, one optional Spark skip, 38 subtests passed.
+Banking: 576 checks passed. Portfolio HTML validation passed with nine cards.
+Output-contract verifier and monetary-input verifier both passed with the added
+catalog seed. No portfolio visual or published employer-specific content changed.

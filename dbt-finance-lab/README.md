@@ -346,3 +346,34 @@ O valor negativo é aceito na representação monetária; isso não altera a reg
 existente de total mensal positivo nem implementa política de créditos/estornos.
 Limites de soma, moedas diferentes, cadastros, histórico e execução Databricks
 continuam separados. O caso permanece independente e não incorpora RevenueGuard.
+
+## Cadastro independente de centros de custo — 2026-12-08
+
+O [cadastro fictício](seeds/finance_cost_centers.csv) declara CC-100 e CC-200
+separadamente das transações e do escopo de reporting. O
+[controle de referências](tests/assert_cost_center_references.sql) verifica
+unicidade, chave não vazia/canônica, nome não vazio e referências conhecidas
+nas transações e no escopo. Os nomes são fictícios; não representam empregadores.
+
+Assim, o mesmo centro desconhecido em fatos e escopo não passa apenas por ambos
+concordarem. O cadastro continua sendo uma entrada de referência que precisa de
+aprovação independente; o teste não prova que o cadastro está correto.
+
+Após `dbt build --profiles-dir .`, execute:
+
+```bash
+python scripts/check_cost_center_mutations.py
+```
+
+Evidência local: 30 nós aprovados (25 testes, dois modelos e três seeds).
+O verificador executa o SQL compilado em memória e detecta sete corrupções:
+centro desconhecido na transação, no escopo e em ambos; chave duplicada; nome
+vazio; chave com espaços; e catálogo vazio com fatos existentes. Renomear um
+rótulo e cadastrar um centro ainda sem uso são permitidos. O banco de origem é
+anexado somente para leitura; alterações de teste são revertidas.
+
+Trata-se de integridade referencial no snapshot atual. Não há vigência, hierarquia,
+rateio, autorização de alteração do cadastro, histórico SCD ou catálogo externo.
+Uma base inteira vazia exige um controle independente de completude. O teste é
+executado pelo workflow; não configura uma foreign key no banco de produção.
+RevenueGuard e o pipeline Databricks nativo permanecem separados.

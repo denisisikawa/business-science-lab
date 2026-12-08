@@ -14,6 +14,10 @@ models:
 seeds:
   finance_dbt_lab:
     +quote_columns: false
+    finance_cost_centers:
+      +column_types:
+        cost_center: varchar
+        cost_center_name: varchar
     finance_costs:
       +column_types:
         amount_brl: varchar
