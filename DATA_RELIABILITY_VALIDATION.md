@@ -286,3 +286,30 @@ tab state preservation, keyboard tabs, mix overload example, cube filters/axes,
 scenario reflection, invalid revenue/area slice and cube export passed. Desktop
 and 390px layouts visually inspected. Hosted CI tests calculation and syntax,
 not browser interactions. Local artifacts are not committed as project inputs.
+
+## Interactive allocation grid and product exclusion — 2026-12-09
+
+The DRE now presents native accessible editors as spreadsheet-like numeric cells,
+with BRL read formatting and immediate input-event recomputation. Right-click,
+Shift+F10 and pause buttons freeze customer costs in integer cents. Only free
+customers receive the remaining pool by weight; all-frozen/infeasible constraints
+are rejected without replacing the last valid financial state. A channel total
+can be fixed as a manual scenario budget, proportionally updating area totals.
+Undo/redo, grouped typing history, keyboard navigation and transactional Excel/TSV
+paste were added. These are local scenario controls, not source-data edits.
+
+Per the user's explicit revised rule, removing a PRODUCT excludes all of its
+scenario revenue and attributed service/marketing/stranded costs, and clears its
+customer locks/manual budgets. It does not reallocate costs to other products or
+remove unassigned central expenses. This is scenario-scope exclusion, not proof
+of real-world savings. Partial CHANNEL shutdown still uses the fixed-cost
+avoidability assumption and can leave stranded costs.
+
+Local tests: 576 original comparisons passed; all 24 month/scenario cases passed,
+including frozen allocations and cube margins. Additional zero/one-cent/full-lock,
+conflict, changed weight/budget and removal-with-lock cases passed. Browser checks
+passed for right-click/keyboard menus, live typing, static currency appearance,
+constraint conflicts, grouped undo/redo, Enter/Tab/arrows, valid/invalid clipboard
+batches and complete product zeroing with restoration by undo. Desktop/mobile
+presentation inspected. CI exercises the calculation suites and syntax; browser
+checks remain local. No throughput or latency benchmark is claimed.

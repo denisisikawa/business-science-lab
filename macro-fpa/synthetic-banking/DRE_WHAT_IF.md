@@ -32,19 +32,27 @@ O motor original e seu rastreio de origem permanecem acessíveis no sandbox ante
 
 ## Regras dos cenários
 
-### Retirar produto ou canal
+### Excluir produto do cenário
 
-- Receita e clientes ativos desse recorte tornam-se zero.
-- Parcela variável torna-se zero na hipótese mensal simplificada.
-- Parcela fixa permanece, salvo o percentual de custo fixo evitável declarado no
-  produto (0% por padrão). O saldo aparece como custo remanescente.
-- A divisão fixa/variável parte das parcelas do custo de origem, repartidas para
-  cada linha alocada. Isso não comprova cancelamento ou redução contratual.
-- Despesas centrais permanecem. Nenhum custo é redistribuído automaticamente para
-  outros produtos. Custo por cliente com denominador zero aparece como traço.
+Remover um produto elimina do cenário **todas as receitas e todos os custos
+atribuídos a ele**: serviço, marketing e remanescentes tornam-se zero. Clientes
+ativos e custos individuais também zeram. As travas desse produto e seu orçamento
+manual são liberados ao aplicar a exclusão; Desfazer restaura o cenário anterior.
+Nenhum custo é redistribuído para os outros produtos. Despesas centrais sem
+atribuição a produto permanecem, identificadas separadamente.
 
-Sem multa, migração, efeitos tributários, prazo de desligamento, canibalização,
-transferência de clientes ou reaproveitamento de capacidade implementados.
+Essa é uma exclusão de recorte para comparar cenários, conforme a regra solicitada;
+não comprova redução da despesa real, cancelamento contratual ou viabilidade de
+encerramento. A base de comparação permanece imutável e aparece como controle.
+
+### Retirar somente um canal
+
+No recorte de um canal, receita/clientes e custos variáveis tornam-se zero;
+fixos permanecem salvo o percentual evitável informado no produto. O saldo fica
+como remanescente. A divisão fixa/variável vem da despesa original; não demonstra
+cancelamento contratual. Travas de clientes precisam ser liberadas se conflitarem
+com esse encerramento parcial. Não são modelados multa, prazo de desligamento,
+migração, canibalização ou realocação de capacidade.
 
 ### Investir em marketing
 
@@ -129,3 +137,52 @@ A [arquitetura técnica](COST_TO_SERVE_ARCHITECTURE.md) distingue o protótipo d
 esteira proposta. Ingestão real, Delta, warehouse, Power BI, cache persistente,
 reprocessamento incremental e desempenho em escala não foram implementados ou
 medidos neste laboratório.
+
+
+## Grade editável com travas de rateio
+
+- Edite o **custo cenário do cliente**: o valor digitado se torna alvo fixo e ganha
+  o marcador **Ⅱ**. Botão direito ou botão circular também congela o valor atual.
+- No menu, **Retomar cálculo automático** libera a célula. O botão de pausa também
+  funciona por clique/toque; Shift+F10 abre o menu pelo teclado, Escape o fecha.
+- O saldo do custo de servir do canal é rateado apenas entre clientes livres,
+  proporcionalmente aos pesos. Congelado significa valor em centavos, não peso.
+- O **total de custo do canal** também é editável. Isso cria um orçamento manual
+  de cenário; ele é repartido pelas áreas nas proporções do cálculo anterior e
+  depois pelos clientes, preservando as travas. Seu símbolo Ⅱ indica override.
+  Retomar esse total remove o override e volta ao cálculo pelas premissas.
+- Esse orçamento não altera a despesa da base nem comprova economia. Enquanto
+  fixado, ele prevalece sobre a escala automática de custo de servir por aquisição.
+- Se os congelados excederem o pool, ou todos estiverem congelados com saldo
+  diferente, a edição é rejeitada. O último cenário válido permanece. No encerramento somente de canal, travas conflitantes também são rejeitadas. A exclusão completa de produto libera suas travas e zera o recorte.
+- A coorte de aquisição continua livre; seu custo total é calculado pelo motor.
+  Não há trava de subtotal de produto nem edição dos valores da base.
+
+A atualização ocorre no evento de digitação, sem botão Aplicar ou temporizador de debounce. Os números aparecem como texto de tabela quando a célula não está ativa; ao focar, entram em edição. Tab percorre campos; Enter e setas verticais seguem para campos da mesma natureza. F2 seleciona o valor para editar; Escape desfaz a sessão de edição ativa.
+Desfazer/Refazer guarda até 50 estados em memória; Ctrl+Z/Ctrl+Y (ou Ctrl+Shift+Z)
+funciona na grade. Liberar rateio remove as travas de cliente, mantendo as demais
+premissas. Restaurar base é reversível pelo histórico; trocar período limpa o
+histórico para evitar reaplicar edições ao período errado.
+
+A implementação de restrições conserva centavos e atualiza DRE e cubo. Testes
+cobrem zero congelado, sobra de um centavo, todos congelados, conflitos, alteração
+de peso/orçamento e preservação de custo por cliente/área no cubo. Interações de
+menu, toque por botão, teclado e histórico foram verificadas localmente no browser.
+
+
+### Interação de planilha
+
+O componente mantém editores nativos acessíveis, visualmente integrados à tabela,
+sem caixas/bordas de formulário em repouso. Valores monetários usam formatação
+BRL no modo de leitura. A sessão de digitação em uma célula vira uma única etapa
+de Desfazer, em vez de uma etapa por tecla.
+
+É possível colar um intervalo TSV do Excel a partir de uma célula editável:
+colunas percorrem os campos editáveis da linha e linhas percorrem os clientes.
+Toda a colagem é validada e aplicada como uma transação única. Intervalos que
+excedem a tabela, números inválidos e rateios impossíveis são rejeitados sem
+aplicar parcialmente. Não há parser de fórmulas de planilha ou preenchimento por
+arraste. Os exemplos de interação foram comparados com a documentação oficial de
+[edição de células AG Grid](https://www.ag-grid.com/javascript-data-grid/cell-editing-start-stop/)
+e [células protegidas Handsontable](https://handsontable.com/docs/javascript-data-grid/read-only-cells/).
+Essas referências não significam que o projeto incorpora essas bibliotecas.
