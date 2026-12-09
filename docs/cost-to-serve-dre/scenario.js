@@ -12,6 +12,19 @@ function split(total,weights){
  for(let n=0;n<left;n++)out[order[n].i]++;
  return out;
 }
+function rebalance(total,weights,locks={}){
+ integer(total,0,Number.MAX_SAFE_INTEGER,'allocation total');weights.forEach(w=>integer(w,1,Number.MAX_SAFE_INTEGER,'allocation weight'));
+ const out=weights.map(()=>0),free=[];let frozen=0;
+ for(const [key,value] of Object.entries(locks)){
+  const i=Number(key);integer(i,0,weights.length-1,'lock index');integer(value,0,Number.MAX_SAFE_INTEGER,'locked cents');
+  out[i]=value;frozen+=value;
+ }
+ weights.forEach((w,i)=>{if(!Object.hasOwn(locks,String(i)))free.push(i);});
+ if(frozen>total)throw Error('Frozen values exceed pool');
+ if(!free.length&&frozen!==total)throw Error('All values frozen with remaining balance');
+ if(free.length){const shares=split(total-frozen,free.map(i=>weights[i]));free.forEach((i,j)=>out[i]=shares[j]);}
+ if(sum(out)!==total)throw Error('Locked allocation mismatch');return out;
+}
 function build(data,selection,compare){
  const result=compare(data,selection,selection),groups=[];
  const volumes=data.volumetria.filter(r=>r.mes===selection.month&&r.cenario===selection.scenario);
@@ -42,7 +55,7 @@ function build(data,selection,compare){
 }
 function evaluate(base,state={}){
  const known={products:new Set(base.products.map(p=>p.id)),groups:new Set(base.groups.map(g=>g.key)),customers:new Set(base.groups.flatMap(g=>g.customers.map(c=>c.id)))};
- const allowed={products:['enabled','avoidablePct'],groups:['enabled','marketing','cac','responsePct'],customers:['revenue','weight']};
+ const allowed={products:['enabled','avoidablePct'],groups:['enabled','marketing','cac','responsePct','serviceBudget'],customers:['revenue','weight','lockedCost']};
  for(const scope of Object.keys(state)){
   if(!known[scope])throw Error('Unknown scenario scope');
   for(const [key,values] of Object.entries(state[scope])){
@@ -55,7 +68,7 @@ function evaluate(base,state={}){
  }
  const groups=base.groups.map(g=>{
   const p=state.products?.[g.product]||{},s=state.groups?.[g.key]||{};
-  const active=p.enabled!==false&&s.enabled!==false;
+  const removed=p.enabled===false,active=!removed&&s.enabled!==false;
   const avoid=integer(p.avoidablePct??0,0,100,'fixed avoidability percent');
   const marketing=integer(s.marketing??0,0,1000000000,'marketing cents');
   const cac=integer(s.cac??100000,1,1000000000,'CAC cents');
@@ -71,14 +84,23 @@ function evaluate(base,state={}){
   const areas={};let service=0,stranded=0;
   for(const c of g.costs){
    const cost=active?c.fixed+Math.round(c.variable*(clients.length+acquired)/clients.length):0;
-   const remaining=active?0:c.fixed-Math.round(c.fixed*avoid/100);
+   const remaining=active||removed?0:c.fixed-Math.round(c.fixed*avoid/100);
    service+=cost;stranded+=remaining;
    const a=areas[c.area]||(areas[c.area]={base:0,service:0,stranded:0});
    a.base+=c.fixed+c.variable;a.service+=cost;a.stranded+=remaining;
   }
+  if(s.serviceBudget!==undefined){
+   const budget=integer(s.serviceBudget,0,1000000000,'manual service budget');
+   if(active){
+    const entries=Object.entries(areas),weights=entries.map(([,v])=>v.service);
+    const redistributed=budget?split(budget,weights):weights.map(()=>0);
+    entries.forEach(([a],i)=>areas[a].service=redistributed[i]);service=budget;
+   }
+  }
   const baseService=sum(g.costs.map(c=>c.fixed+c.variable)),baseRevenue=sum(g.customers.map(c=>c.revenue));
   const weights=clients.map(c=>c.scenarioWeight);if(acquired)weights.push(Math.max(1,Math.round(sum(weights)/clients.length*acquired)));
-  const costs=split(service,weights),baseCosts=split(baseService,g.customers.map(c=>c.weight));
+  const locks={};clients.forEach((c,i)=>{const value=state.customers?.[c.id]?.lockedCost;if(value!==undefined&&!removed)locks[i]=integer(value,0,1000000000,'locked customer cost');});
+  const costs=rebalance(service,weights,locks),baseCosts=split(baseService,g.customers.map(c=>c.weight));
   const customerRows=clients.map((c,i)=>({id:c.id,count:active?1:0,baseRevenue:c.revenue,revenue:active?c.scenarioRevenue:0,baseCost:baseCosts[i],cost:costs[i],weight:c.scenarioWeight}));
   if(acquired)customerRows.push({id:g.key+'|NEW',count:acquired,baseRevenue:0,revenue:acquired*avgTicket,baseCost:0,cost:costs[clients.length],weight:weights.at(-1)});
   if(sum(customerRows.map(c=>c.cost))!==service||sum(customerRows.map(c=>c.revenue))!==revenue)throw Error('Customer reconciliation failed');
@@ -136,5 +158,5 @@ function pivot(facts,{rows='product',columns='channel',metric='service',product=
  }
  return [...cells.values()].sort((a,b)=>a.row.localeCompare(b.row)||a.column.localeCompare(b.column));
 }
-const api={build,evaluate,split,cube,pivot};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
+const api={build,evaluate,split,rebalance,cube,pivot};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
