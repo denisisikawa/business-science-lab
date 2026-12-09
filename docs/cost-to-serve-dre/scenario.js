@@ -25,6 +25,20 @@ function rebalance(total,weights,locks={}){
  if(free.length){const shares=split(total-frozen,free.map(i=>weights[i]));free.forEach((i,j)=>out[i]=shares[j]);}
  if(sum(out)!==total)throw Error('Locked allocation mismatch');return out;
 }
+function parseCell(raw,{money=false,partial=false}={}){
+ if(typeof raw!=='string')throw Error('Invalid cell number');
+ let value=raw.trim();
+ if(!money){if(!/^[0-9]+$/.test(value))throw Error('Invalid integer cell');return integer(Number(value),0,Number.MAX_SAFE_INTEGER,'integer cell');}
+ value=value.replace(/^R\$[ \u00a0]*/,'');
+ // Grouped BRL must include a decimal comma: 1.005 alone is NOT silently 1005.
+ if(/^[1-9][0-9]{0,2}(?:[.][0-9]{3})+,[0-9]{1,2}$/.test(value))value=value.replace(/[.]/g,'');
+ const pattern=partial?/^[0-9]+(?:[.,][0-9]{0,2})?$/:/^[0-9]+(?:[.,][0-9]{1,2})?$/;
+ if(!pattern.test(value))throw Error('Invalid monetary cell');
+ const [whole,fraction='']=value.replace(',','.').split('.');
+ const cents=BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+ if(cents>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Unsafe monetary cell');
+ return Number(cents);
+}
 function build(data,selection,compare){
  const result=compare(data,selection,selection),groups=[];
  const volumes=data.volumetria.filter(r=>r.mes===selection.month&&r.cenario===selection.scenario);
@@ -158,5 +172,5 @@ function pivot(facts,{rows='product',columns='channel',metric='service',product=
  }
  return [...cells.values()].sort((a,b)=>a.row.localeCompare(b.row)||a.column.localeCompare(b.column));
 }
-const api={build,evaluate,split,rebalance,cube,pivot};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
+const api={build,evaluate,split,rebalance,cube,pivot,parseCell};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

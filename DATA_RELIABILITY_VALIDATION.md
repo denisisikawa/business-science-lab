@@ -313,3 +313,22 @@ constraint conflicts, grouped undo/redo, Enter/Tab/arrows, valid/invalid clipboa
 batches and complete product zeroing with restoration by undo. Desktop/mobile
 presentation inspected. CI exercises the calculation suites and syntax; browser
 checks remain local. No throughput or latency benchmark is claimed.
+
+## Shared monetary cell parser — 2026-12-09
+
+Inspection reproduced two input-boundary defects: a single-cell BRL paste was
+rejected while a malformed multi-cell value such as 1.2.3,45 was normalized to
+123.45. Entry and single/multi-cell clipboard paths now share an explicit parser.
+Brazilian grouping is validated before normalization; sub-cent, non-finite,
+negative, exponential and ambiguous ungrouped three-decimal strings are rejected.
+Conversion builds integer cents from text with BigInt, without rounding a hidden
+fraction. Existing per-field scenario bounds remain authoritative.
+
+Local checks passed: nine accepted money formats, fifteen rejected money formats,
+integer/partial-entry cases; 24 month/scenario suites, locks and cube margins;
+576 original comparisons; root pytest 128 passed, one optional Spark skip and
+38 subtests passed. Portfolio HTML and JavaScript syntax checks passed.
+Browser checks passed for single-cell BRL paste, grouped entry, malformed-batch
+atomic rejection, valid BRL batch, batch undo, sub-cent rejection and preserved
+frozen cost after a BRL pool paste. The interface and product-exclusion rule were
+preserved. CI runs the calculation suite, not the browser interaction script.
