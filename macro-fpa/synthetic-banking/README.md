@@ -2,7 +2,7 @@
 
 **Custo de servir por produto, canal e atividade · TI + operações · dados sintéticos.**
 
-O projeto conecta despesas e consumo de recursos ao custo de servir produtos e atividades em diferentes setores. A demonstração atual usa um cenário bancário fictício. A implementação atual trabalha com produtos, atividades e canais identificáveis; não possui fatos por cliente nem receitas para calcular rentabilidade.
+O projeto conecta despesas e consumo de recursos ao custo de servir produtos e atividades em diferentes setores. A demonstração atual usa um cenário bancário fictício. A implementação atual trabalha com produtos, atividades e canais identificáveis; a camada histórica não possui fatos observados por cliente ou receitas. A nova DRE usa clientes/receitas fictícios e premissas explícitas de rateio para simulações, sem rentabilidade real validada.
 
 [Conheça o caso, a arquitetura e os limites](COST_TO_SERVE.md).
 
@@ -61,3 +61,9 @@ A semente controla os volumes realizados. O gerador produz as tabelas de entrada
 ## Sandbox interativo
 
 [Cost-to-Serve — Cost Impact Explorer](https://denisisikawa.github.io/business-science-lab/banking-cost-sandbox/) aplica as regras desta massa sintética, apresenta a ponte de variação por dimensão e permite investigar origens, testar premissas e conferir a conciliação. [Documentação e testes](COST_IMPACT_EXPLORER.md).
+
+## DRE e simulações por cliente
+
+[Abra a DRE what-if](https://denisisikawa.github.io/business-science-lab/cost-to-serve-dre/) · [Regras e validação](DRE_WHAT_IF.md). Edite hipóteses de marketing, CAC, receitas e pesos; simule retirada de produto/canal com custos fixos remanescentes. A aba **Entenda o método** explica ABC, TBM e conceitos com um exemplo interativo.
+
+A terceira aba, **Arquitetura e cubo**, conecta os motores de captura/alocação/cenário à visão analítica. O cubo local permite pivotar custos por produto, canal, área e cliente, com base/cenário/delta. [Arquitetura e limites de escala](COST_TO_SERVE_ARCHITECTURE.md).

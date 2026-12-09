@@ -262,3 +262,27 @@ Root regression: 128 passed, one optional Spark skip, 38 subtests passed.
 Banking: 576 checks passed. Portfolio HTML validation passed with nine cards.
 Output-contract verifier and monetary-input verifier both passed with the added
 catalog seed. No portfolio visual or published employer-specific content changed.
+
+## Cost-to-Serve DRE, education and cube — 2026-12-08
+
+Added a scenario P&L over the existing synthetic allocation engine. Fictional
+customers/revenues and explicit channel/customer allocation assumptions are
+separate from source cost evidence. Product/channel removal preserves fixed
+stranded cost by default; marketing response defaults to zero. Customer revenue,
+relative weights, CAC and response are editable. Central amounts remain separate.
+
+The in-memory cube preserves product/channel, area and customer margins in integer
+cents. It blocks revenue-by-area queries because revenue has no such attribution.
+A separate educational tab explains ABC/TBM and costing terms with an interactive
+volume/mix/capacity example. Architecture material labels capture, medalion,
+Databricks/Power BI, persistent versioning and scale optimizations as proposed.
+No runtime/platform/performance/savings result is claimed for those components.
+
+Local: existing 576 comparisons passed. New tests cover all 24 month/scenario
+combinations for baseline, removal, avoidability, marketing/customer scenarios,
+cent rounding, rejected inputs, immutability and cube reconciliation/grain.
+Browser checks: scenario edits, invalid CAC, reset, product removal, CSV download,
+tab state preservation, keyboard tabs, mix overload example, cube filters/axes,
+scenario reflection, invalid revenue/area slice and cube export passed. Desktop
+and 390px layouts visually inspected. Hosted CI tests calculation and syntax,
+not browser interactions. Local artifacts are not committed as project inputs.

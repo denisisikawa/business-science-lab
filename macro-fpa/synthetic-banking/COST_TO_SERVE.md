@@ -18,6 +18,10 @@ Os usuários são FP&A, gestores de TI, operações e responsáveis pelos produt
 Os efeitos calculados orientam investigação; não comprovam causas operacionais
 nem demonstram economia realizada.
 
+## Nova camada: DRE what-if
+
+A [DRE interativa](https://denisisikawa.github.io/business-science-lab/cost-to-serve-dre/) acrescenta cenários por produto/canal, abertura por área e clientes fictícios. Receitas e pesos são premissas ilustrativas, não dados observados. [Consulte regras, testes e limites](DRE_WHAT_IF.md). Há uma aba educativa exclusiva para ABC, TBM e o glossário.
+
 ## O que o laboratório entrega hoje
 
 | Componente | Implementação e decisão apoiada |
@@ -76,8 +80,7 @@ O diagrama representa o laboratório; não uma arquitetura implantada em emprega
 - **Variação de custo:** pode refletir volume, mix, tarifa, tempo ou capacidade;
   aumento de custo não comprova ineficiência.
 
-A demonstração não calcula margem, receita, custo de funding, risco de crédito,
-perdas de fraude, tributos ou rentabilidade. Não há cobrança interna implementada.
+O motor histórico não calcula receita ou margem. A DRE adicional calcula resultado gerencial com receitas fictícias; não valida rentabilidade real. Não inclui custo de funding, risco de crédito, perdas de fraude ou tributos. Não há cobrança interna implementada.
 
 ## Aplicação em diferentes setores
 
@@ -108,7 +111,7 @@ preservar links; identificam a amostra histórica, não o alcance da proposta.
 | Rentabilidade | Receitas conciliadas no mesmo grão/período e política explícita de custos incluídos |
 
 Até esses critérios serem implementados e testados, o nome descreve a direção e
-as entregas por produto/atividade. Não reivindica custo ou rentabilidade por cliente.
+as entregas por produto/atividade. A camada de cenário mostra custos atribuídos a clientes fictícios por pesos; não reivindica custo observado ou rentabilidade real por cliente.
 
 ## Executar e revisar
 
