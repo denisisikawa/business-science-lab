@@ -4,12 +4,14 @@ on:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'macro-fpa/synthetic-banking/**'
       - 'scripts/check_portfolio_site.py'
       - '.github/workflows/portfolio-site-check.yml'
   pull_request:
     branches: [main]
     paths:
       - 'docs/**'
+      - 'macro-fpa/synthetic-banking/**'
       - 'scripts/check_portfolio_site.py'
       - '.github/workflows/portfolio-site-check.yml'
 jobs:
@@ -24,3 +26,12 @@ jobs:
         run: python scripts/check_portfolio_site.py
       - name: Check JavaScript syntax
         run: node --check /tmp/denis-portfolio-check.js
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify allocation and P&L scenario reconciliation
+        run: |
+          node macro-fpa/synthetic-banking/test-cost-impact.cjs
+          node macro-fpa/synthetic-banking/test-dre.cjs
+          node --check docs/cost-to-serve-dre/app.js
