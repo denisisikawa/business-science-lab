@@ -1,4 +1,8 @@
-# Metodologia de custeio gerencial · Contestação de cartões
+# Cost-to-Serve · Metodologia de custeio gerencial
+
+[Visão do projeto e arquitetura](synthetic-banking/COST_TO_SERVE.md). O piloto de contestação é uma atividade dentro do caso de custo de servir por produto; não constitui cálculo por cliente ou rentabilidade.
+
+## Piloto: contestação de cartões
 
 ## Decisão que o modelo apoia
 

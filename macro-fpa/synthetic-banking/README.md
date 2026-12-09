@@ -1,4 +1,12 @@
-# Massa sintética · Custos bancários
+# Cost-to-Serve
+
+**Custo de servir por produto, canal e atividade · TI + operações · dados sintéticos.**
+
+O projeto conecta despesas e consumo de recursos ao custo de servir produtos e atividades em diferentes setores. A demonstração atual usa um cenário bancário fictício. A implementação atual trabalha com produtos, atividades e canais identificáveis; não possui fatos por cliente nem receitas para calcular rentabilidade.
+
+[Conheça o caso, a arquitetura e os limites](COST_TO_SERVE.md).
+
+## Base sintética
 
 Dados fictícios de janeiro a dezembro de 2025, com orçamento e realizado. A base representa três produtos, sete áreas internas e nove contratos. As tabelas usam identificadores estáveis para relacionar volumes, valores, responsáveis e direcionadores. Os volumes são agregados. Cada linha representa um tipo de evento em um produto, canal, mês e cenário.
 
@@ -52,4 +60,4 @@ A semente controla os volumes realizados. O gerador produz as tabelas de entrada
 
 ## Sandbox interativo
 
-[Banking Cost Intelligence — Cost Impact Explorer](https://denisisikawa.github.io/business-science-lab/banking-cost-sandbox/) aplica as regras desta massa sintética, apresenta a ponte de variação por dimensão e permite investigar origens, testar premissas e conferir a conciliação. [Documentação e testes](COST_IMPACT_EXPLORER.md).
+[Cost-to-Serve — Cost Impact Explorer](https://denisisikawa.github.io/business-science-lab/banking-cost-sandbox/) aplica as regras desta massa sintética, apresenta a ponte de variação por dimensão e permite investigar origens, testar premissas e conferir a conciliação. [Documentação e testes](COST_IMPACT_EXPLORER.md).
