@@ -35,7 +35,7 @@ function channel(g,open){
  return `<details class="channel" data-open="${g.key}" ${open?'open':''}><summary>Canal ${esc(g.channel)} · Resultado: ${fmt(g.result)}</summary><div class="body"><label class="product-controls"><input type="checkbox" aria-label="Manter canal ${esc(g.key)}" data-scope="groups" data-key="${g.key}" data-field="enabled" ${s.enabled!==false?'checked':''}>Manter canal (sujeito ao produto ativo)</label>${dre(g,{marketing,service:poolCell(g)})}<div class="product-controls"><label>CAC hipotético (R$) ${input('groups',g.key,'cac',s.cac??100000,'CAC '+g.key,true,disabled)}</label><label>Resposta assumida (%) ${input('groups',g.key,'responsePct',s.responsePct||0,'Resposta '+g.key,false,disabled)}</label><span class="hint">${g.acquired} novos clientes hipotéticos no mês; sem prazo de maturação.</span></div><p class="hint">${g.assumedChannel?'Inclui custos sem canal medido: distribuição igual entre canais do produto, como premissa sintética explícita.':'Canal identificado nos registros de custo.'}</p><details class="subdetail" data-open="${g.key}-areas"><summary>Custos por área interna</summary><div class="wrap"><table><thead><tr><th>Área dona</th><th>Base</th><th>Serviço ativo</th><th>Remanescente</th></tr></thead><tbody>${Object.entries(g.areas).map(([a,v])=>`<tr><td>${esc(base.areas[a]||a)}</td><td>${fmt(v.base)}</td><td>${fmt(v.service)}</td><td>${fmt(v.stranded)}</td></tr>`).join('')}</tbody></table></div></details><details class="subdetail" data-open="${g.key}-customers" open><summary>Clientes fictícios e rateio · ${g.clients} ativos</summary><p class="hint">Receita de cenário e peso de rateio são editáveis. Pesos não são medição de consumo; alterar peso redistribui o mesmo custo do canal. Custos remanescentes ficam fora dos clientes. Edite um custo para fixar um alvo, ou use botão direito / Ⅱ para congelar o valor atual. O saldo é rateado entre as células livres.</p><div class="wrap"><table><thead><tr><th>Cliente / coorte</th><th>Quantidade ativa</th><th>Receita base</th><th>Receita cenário (R$)</th><th>Custo cenário editável (R$)</th><th>Custo / cliente</th><th>Peso sintético</th></tr></thead><tbody>${customers}</tbody></table></div></details></div></details>`;
 }
 function fail(e){
- const messages={'Frozen values exceed pool':'Os valores congelados superam o custo disponível. Aumente o total ou libere uma trava.','All values frozen with remaining balance':'Todas as células estão congeladas, mas existe saldo. Libere ao menos uma para receber a diferença.','Invalid locked customer cost':'O custo congelado deve ser não negativo e respeitar o limite.','Invalid manual service budget':'O total do canal deve estar entre zero e R$ 10 milhões.','Invalid CAC cents':'O CAC precisa ser positivo e estar dentro do limite.','Invalid marketing cents':'Informe investimento não negativo dentro do limite.','Invalid response percent':'A resposta deve ser um inteiro entre 0 e 100%.','Invalid fixed avoidability percent':'O custo fixo evitável deve estar entre 0 e 100%.','Invalid customer revenue cents':'Informe receita não negativa dentro do limite.','Invalid synthetic customer weight':'Use peso inteiro entre 1 e 10.000.','Invalid new customers (maximum 10000)':'A hipótese excede o limite de 10.000 novos clientes por canal.'};
+ const messages={'Invalid monetary cell':'Use valor monetário válido: 1234,56 ou R$ 1.234,56. Não use frações de centavo ou agrupamentos incorretos.','Invalid integer cell':'Use um inteiro não negativo, sem moeda ou casas decimais.','Unsafe monetary cell':'O valor excede a precisão inteira suportada.','Frozen values exceed pool':'Os valores congelados superam o custo disponível. Aumente o total ou libere uma trava.','All values frozen with remaining balance':'Todas as células estão congeladas, mas existe saldo. Libere ao menos uma para receber a diferença.','Invalid locked customer cost':'O custo congelado deve ser não negativo e respeitar o limite.','Invalid manual service budget':'O total do canal deve estar entre zero e R$ 10 milhões.','Invalid CAC cents':'O CAC precisa ser positivo e estar dentro do limite.','Invalid marketing cents':'Informe investimento não negativo dentro do limite.','Invalid response percent':'A resposta deve ser um inteiro entre 0 e 100%.','Invalid fixed avoidability percent':'O custo fixo evitável deve estar entre 0 e 100%.','Invalid customer revenue cents':'Informe receita não negativa dentro do limite.','Invalid synthetic customer weight':'Use peso inteiro entre 1 e 10.000.','Invalid new customers (maximum 10000)':'A hipótese excede o limite de 10.000 novos clientes por canal.'};
  $('error').hidden=false;$('error').textContent='Cenário não aplicado. Último resultado válido mantido. '+(messages[e.message]||e.message);
 }
 function applyState(next,editKey=null){
@@ -50,7 +50,7 @@ function applyState(next,editKey=null){
 function updateInput(el){
  try{
   let v;if(el.type==='checkbox')v=el.checked;
-  else{const raw=el.value.trim();if(!/^\d+([.,]\d{0,2})?$/.test(raw))throw Error('Use número não negativo, sem separador de milhar.');v=Number(raw.replace(',','.'));if(el.dataset.money==='true')v=Math.round(v*100);else if(!Number.isInteger(v))throw Error('Use percentual/peso inteiro.');}
+  else v=CTS.parseCell(el.value,{money:el.dataset.money==='true',partial:true});
   const {scope,key,field}=el.dataset,next=structuredClone(state);
   if(next[scope]?.[key]?.[field]===v){el.removeAttribute('aria-invalid');$('error').hidden=true;return;}
   next[scope]??={};next[scope][key]??={};next[scope][key][field]=v;
@@ -187,7 +187,7 @@ $('tableRoot').addEventListener('keydown',e=>{
 // Spreadsheet paste is transactional: every target and the complete allocation must be valid.
 $('tableRoot').addEventListener('paste',e=>{
  const origin=e.target;if(!origin.matches('input[data-scope]'))return;
- const text=e.clipboardData?.getData('text/plain')||'';if(!/[\t\n\r]/.test(text))return;
+ const text=e.clipboardData?.getData('text/plain');if(text===undefined)return;
  e.preventDefault();
  try{
   const rows=text.trimEnd().split(/\r?\n/).map(r=>r.split('\t')),table=origin.closest('table');
@@ -196,11 +196,7 @@ $('tableRoot').addEventListener('paste',e=>{
   const next=structuredClone(state);
   rows.forEach((row,i)=>row.forEach((raw,j)=>{
    const cell=grid[ri+i]?.[ci+j];if(!cell)throw Error('O intervalo colado excede as células editáveis desta tabela.');
-   let clean=raw.trim().replace(/^R\$\s*/,'').replace(/\s/g,'');
-   if(clean.includes(','))clean=clean.replace(/\./g,'').replace(',','.');
-   if(!/^\d+([.]\d{1,2})?$/.test(clean))throw Error('O intervalo contém um número inválido.');
-   const value=Number(clean),n=cell.dataset.money==='true'?Math.round(value*100):value;
-   if(!Number.isInteger(n))throw Error('Pesos e percentuais precisam ser inteiros.');
+   const n=CTS.parseCell(raw,{money:cell.dataset.money==='true'});
    const {scope,key,field}=cell.dataset;next[scope]??={};next[scope][key]??={};next[scope][key][field]=n;
   }));
   applyState(next);

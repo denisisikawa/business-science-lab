@@ -186,3 +186,24 @@ arraste. Os exemplos de interação foram comparados com a documentação oficia
 [edição de células AG Grid](https://www.ag-grid.com/javascript-data-grid/cell-editing-start-stop/)
 e [células protegidas Handsontable](https://handsontable.com/docs/javascript-data-grid/read-only-cells/).
 Essas referências não significam que o projeto incorpora essas bibliotecas.
+
+
+### Contrato monetário compartilhado — 09/12/2026
+
+Digitação e colagem (célula única ou intervalo) agora usam o mesmo parser.
+`R$ 1.234,56`, `1234,56` e `1234.56` representam exatamente 123456 centavos.
+Agrupamento brasileiro exige grupos de três dígitos e vírgula decimal;
+`1.2.3,45` é rejeitado, sem remover pontos para fabricar um valor válido.
+`1.005` é rejeitado por ambiguidade/fração de centavo; para mil e cinco use
+`1005` ou `1.005,00`. Notação científica, sinal negativo e valores não finitos
+não são aceitos neste contrato. Pesos e percentuais exigem inteiros sem moeda.
+
+A conversão usa partes textuais e BigInt para produzir centavos, sem arredondar
+uma fração de centavo. O estado usa inteiros seguros; limites menores de cada
+campo continuam sendo verificados pelo motor. Durante digitação, `12,` é um
+estado parcial válido; colagem exige o valor completo.
+
+São nove formatos monetários válidos, quinze exemplos rejeitados e verificações
+de inteiros/entrada parcial na suíte. Isso não adiciona importação genérica de
+planilhas, moedas estrangeiras ou fórmulas. O visual e a regra de exclusão de
+produto foram preservados.

@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const dir='docs/banking-cost-sandbox/';
 const {D,compare}=new Function(fs.readFileSync(dir+'data.js','utf8')+fs.readFileSync(dir+'model.js','utf8')+';return {D:BANK_DATA,compare:compareBank}')();
-const {build,evaluate,split,rebalance,cube,pivot}=require('../../docs/cost-to-serve-dre/scenario.js');
+const {build,evaluate,split,rebalance,cube,pivot,parseCell}=require('../../docs/cost-to-serve-dre/scenario.js');
 let count=0;
 for(let m=1;m<=12;m++)for(const scenario of ['realizado','orcado']){
  const b=build(D,{month:'2025-'+String(m).padStart(2,'0'),scenario},compare), before=JSON.stringify(b),r=evaluate(b);
@@ -70,3 +70,13 @@ const facts=cube(b,changed);assert.equal(facts.filter(f=>f.scenario==='WHAT_IF'&
 console.log('Frozen-cell constraints, pool overrides, conflicts and cube margins passed');
 
 assert.deepEqual(rebalance(0,[1,2],{0:0,1:0}),[0,0]);
+
+// Entry and clipboard share a strict, exact-cent parser.
+const acceptedMoney=[['0',0],['0,01',1],['1234,56',123456],['1234.56',123456],['R$ 1.234,56',123456],['R$\u00a01.234,56',123456],['12.345.678,90',1234567890],['1.234,5',123450],['0001.20',120]];
+for(const [raw,expected] of acceptedMoney)assert.equal(parseCell(raw,{money:true}),expected);
+for(const raw of ['1.2.3,45','12.34,56','R$ 1 234,56','1.005','1,005','1,234.56','NaN','Infinity','1e3','-1','1,','', 'R$','12\t34','90071992547409.92'])assert.throws(()=>parseCell(raw,{money:true}),raw);
+assert.equal(parseCell('12,',{money:true,partial:true}),1200);
+assert.equal(parseCell('12.',{money:true,partial:true}),1200);
+assert.equal(parseCell('12'),12);
+for(const raw of ['1,5','1.5','R$ 1','1 2','-1'])assert.throws(()=>parseCell(raw));
+console.log('Monetary parser: 9 valid formats, 15 rejected monetary formats, integer/partial-entry checks passed');
