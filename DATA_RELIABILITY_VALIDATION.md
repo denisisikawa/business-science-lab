@@ -332,3 +332,20 @@ Browser checks passed for single-cell BRL paste, grouped entry, malformed-batch
 atomic rejection, valid BRL batch, batch undo, sub-cent rejection and preserved
 frozen cost after a BRL pool paste. The interface and product-exclusion rule were
 preserved. CI runs the calculation suite, not the browser interaction script.
+
+## RevenueGuard observed event-count grain — 2026-12-10
+
+A metered zero-quantity usage row without an invoice was valid and had no monetary
+discrepancy, but the events counter omitted it. A regression test reproduced
+7 reported versus 8 received usage rows. The counter now counts validated unique
+item-month usage evidence directly. A zero-amount invoice is tested separately
+and counts once. No expected-calendar or new billing-policy assumption is added;
+financial amount and discrepancy formulas remain unchanged.
+
+Local RevenueGuard unittest: 25 passed. Root pytest: 130 passed, one optional
+Spark skip, 38 subtests passed. Banking: 576 checks passed. Cost-to-Serve's 24
+month/scenario cases, locks/cube and monetary parser checks passed unchanged.
+Portfolio HTML and RevenueGuard JavaScript syntax passed; local/embedded Python
+source parity passed. A live Pyodide browser run was not performed. UI labels now
+say processed events to distinguish received evidence from source completeness.
+No production, financial recovery or accuracy claim is made.

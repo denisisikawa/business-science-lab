@@ -99,3 +99,15 @@ expand all active contracts into an expected delivery calendar, infer missing
 usage or implement daily proration, cancellations, amendments or price history.
 Do not interpret a passed window check as source completeness or revenue recognition
 compliance. Ground truth is still evaluation-only.
+
+
+### Observed event-count grain
+
+`events = count(validated service_usage rows)`, whose enforced key is item × month.
+The counter includes zero-consumption metered evidence even without an invoice;
+with no expected charge, that event does not become a missing-billing exception.
+Counting invoices plus missing-invoice exceptions previously omitted this allowed
+case. New tests reproduce the old 7-versus-8 mismatch and preserve the zero-invoice
+variant without double counting. Financial amount and discrepancy formulas are
+unchanged. Received-row count does not prove that every expected item-month was
+delivered: independent completeness/calendar controls remain unimplemented.

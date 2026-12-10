@@ -143,6 +143,35 @@ class InputContractTests(unittest.TestCase):
         self.assertEqual(result['actual'],result['expected'])
         self.assertEqual(result['rows'],[])
 
+    def zero_metered_case(self, keep_invoice):
+        with (self.root/'contract_items.csv').open(newline='',encoding='utf-8') as stream:
+            item=next(csv.DictReader(stream))
+        item_id,product_id,period=item['item_id'],item['product_id'],'2025-01'
+        self.edit('products',lambda rows:[r.update(billing_model='metered') for r in rows if r['product_id']==product_id])
+        self.edit('service_usage',lambda rows:[r.update(delivered_quantity='0') for r in rows if r['item_id']==item_id and r['period']==period])
+        def invoice_change(rows):
+            if keep_invoice:
+                for r in rows:
+                    if r['item_id']==item_id and r['period']==period:
+                        r['billed_cents']='0'
+            else:
+                rows[:]=[r for r in rows if (r['item_id'],r['period'])!=(item_id,period)]
+        self.edit('invoice_items',invoice_change)
+        result=reconcile(self.root)
+        self.assertEqual(result['expected'],result['actual'])
+        self.assertEqual(result['rows'],[])
+        with (self.root/'service_usage.csv').open(newline='',encoding='utf-8') as stream:
+            received=len(list(csv.DictReader(stream)))
+        return result,received
+
+    def test_zero_metered_usage_without_invoice_counts_as_processed(self):
+        result,received=self.zero_metered_case(keep_invoice=False)
+        self.assertEqual(result['events'],received)
+
+    def test_zero_metered_usage_with_zero_invoice_counts_once(self):
+        result,received=self.zero_metered_case(keep_invoice=True)
+        self.assertEqual(result['events'],received)
+
     def test_local_and_browser_engine_source_are_identical(self):
         project=Path(__file__).resolve().parents[1]
         html=(project.parent/'docs/revenueguard-sandbox/index.html').read_text(encoding='utf-8')

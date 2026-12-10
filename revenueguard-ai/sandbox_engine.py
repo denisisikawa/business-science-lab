@@ -120,7 +120,9 @@ def reconcile(root):
         if gap:
             rows.append({"contract": item["contract_id"], "item": key[0], "period": key[1], "product": product["name"], "quantity": quantity, "unit_price": int(item["unit_price_cents"]), "invoice": invoice["invoice_item_id"] if invoice else None, "expected": expected, "actual": actual, "gap": gap, "defect": "MISSING_BILLING" if not invoice else ("UNDERBILLING" if gap > 0 else "OVERBILLING")})
     rows.sort(key=lambda r: abs(r["gap"]), reverse=True)
-    return {"expected": total_expected, "actual": total_actual, "under": under, "over": over, "events": len(billed) + sum(r["invoice"] is None for r in rows), "rows": rows, "monthly": list(monthly.values())}
+    # Count validated usage keys, including zero-consumption metered events without an invoice.
+    # This is observed processing coverage, not proof that every expected event arrived.
+    return {"expected": total_expected, "actual": total_actual, "under": under, "over": over, "events": len(usage), "rows": rows, "monthly": list(monthly.values())}
 
 def evaluate(root, rows):
     # Isolated from detection; compare only after controls finish.
