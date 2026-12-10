@@ -88,3 +88,13 @@ Python, Parquet, DuckDB, dbt Core, deterministic SQL controls, optional anomaly 
 Measure control precision, recall, financial exposure coverage, false-positive costs and investigation evidence quality. Ground truth is isolated from analytical and AI runtime inputs. No accuracy or business impact claims until benchmarks are executed and documented.
 
 This project is a work in progress and is not financial advice or a production accounting system.
+
+
+### Processed-event count
+
+`events` counts validated usage item-months processed by the billing control,
+including a metered row with zero delivered quantity and no invoice. Such a row
+has zero expected/billed amount and need not produce a discrepancy. A zero-value
+invoice also counts once. This is observed processing volume, not completeness
+against an independent contract calendar, invoice count or anomaly count.
+The local and browser-embedded Python engines share this definition.
