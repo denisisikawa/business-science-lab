@@ -34,4 +34,6 @@ jobs:
         run: |
           node macro-fpa/synthetic-banking/test-cost-impact.cjs
           node macro-fpa/synthetic-banking/test-dre.cjs
+          node macro-fpa/synthetic-banking/test-scenario-files.cjs
           node --check docs/cost-to-serve-dre/app.js
+          node --check docs/cost-to-serve-dre/scenario-files.js

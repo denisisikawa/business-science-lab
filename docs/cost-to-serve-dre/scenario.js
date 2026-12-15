@@ -172,5 +172,5 @@ function pivot(facts,{rows='product',columns='channel',metric='service',product=
  }
  return [...cells.values()].sort((a,b)=>a.row.localeCompare(b.row)||a.column.localeCompare(b.column));
 }
-const api={build,evaluate,split,rebalance,cube,pivot,parseCell};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
+const api={RULE_VERSION:'cts-dre-v1',build,evaluate,split,rebalance,cube,pivot,parseCell};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CTS=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

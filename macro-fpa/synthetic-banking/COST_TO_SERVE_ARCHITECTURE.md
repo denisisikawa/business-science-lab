@@ -58,6 +58,13 @@ custo evitável de saldo remanescente; manter hipóteses de aquisição e receit
 identificáveis. A futura execução persistente deve registrar responsável, data,
 versão, parâmetros e dependências. A interface local não implementa essa auditoria.
 
+**Cenários em arquivo (implementado):** premissas e travas podem ser baixadas e
+reabertas em JSON. O arquivo referencia período, versão do contrato/motor e hash
+SHA-256 da base de cálculo. A abertura valida o contrato e recalcula DRE/cubo;
+não aceita resultados financeiros prontos. É portabilidade local com verificação
+de compatibilidade, sem persistência compartilhada ou aprovação em servidor.
+[Formato, testes e uso](DRE_WHAT_IF.md#salvar-e-reabrir-cenários--15122026).
+
 ## Modelo analítico: não multiplicar receita ao abrir uma área
 
 - Dimensões alvo: período, produto, canal, área, cliente/coorte, atividade,

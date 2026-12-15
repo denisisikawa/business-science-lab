@@ -382,3 +382,28 @@ Portfolio HTML validation passed with nine cards, 427 translated elements,
 the verified pre-conversion input control, preserving layout and visual identity.
 There is no new Databricks, Delta, Genie, Power BI, historical/SCD or incremental
 reprocessing validation. dbt, RevenueGuard and the native pipeline stay separate.
+
+## Reproducible Cost-to-Serve scenario files — 2026-12-15
+
+The DRE now downloads assumptions and frozen costs as a versioned JSON file.
+Opening validates schema, explicit rule version, selected period/cost basis and
+SHA-256 fingerprint of the calculation base before reevaluating DRE and cube.
+Incompatible files, invalid types/references, infeasible locks and hidden overrides
+on removed products are rejected. Size is bounded at 128 KiB. No imported financial
+results are trusted. Rule changes require an explicit RULE_VERSION update; the
+fingerprint is compatibility evidence, not author authentication or approval.
+
+Local Node tests passed: all 24 month/basis round-trips preserved DRE, cube and
+locks; 23 incompatible/malformed files were rejected. An equal-total but differently
+attributed base was rejected. Stable asynchronous export capture and base/state
+immutability passed. Existing 24 scenario cases, parser/lock cases and 576 original
+costing checks passed again. CI includes the new calculation/file suite.
+
+Local browser checks passed for real JSON download, restored DRE/cube/frozen costs,
+one-step undo/redo, restoration after reload, malformed/oversize/wrong-period file
+rejection, empty-draft save rejection and recovery after a rejected input. During
+testing, blur restored an empty draft to its prior number before save could reject
+it; empty cells now retain an invalid marker and must be corrected or undone.
+Desktop and 390px layouts were inspected. The browser check is local evidence;
+hosted CI exercises computation and syntax. There is no autosave, shared scenario
+database, server audit trail, production-platform or performance-scale validation.

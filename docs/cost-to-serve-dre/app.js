@@ -14,6 +14,7 @@ function row(label,b,s,note='',cls='',scenarioHTML=''){
 function thead(){return '<thead><tr><th>Conta gerencial</th><th>Base</th><th>Cenário</th><th>Δ valor</th><th>Premissa / edição</th></tr></thead>';}
 function dre(g,notes={}){return `<div class="wrap"><table>${thead()}<tbody>${row('Receita sintética',g.baseRevenue,g.revenue,notes.revenue||'Receitas fictícias; não derivadas das transações de custos.')}${row('(−) Custo de servir',g.baseService,g.service,notes.service?'Edite o total do canal para reaplicar o rateio. Ajuste manual de cenário.':'Custos fixos + variáveis do serviço ativo.','',notes.service||'')}${row('(−) Marketing incremental',0,g.marketing,notes.marketing?'Gasto incremental editável na célula de cenário.':'Somente investimento adicional informado.','',notes.marketing||'')}${row('(−) Custos remanescentes',0,g.stranded,'Saldo fixo de canais retirados. Produto excluído tem todas as receitas e custos zerados.')}${row('(=) Resultado gerencial',g.baseResult,g.result,'Antes de despesas centrais, tributos, funding e perdas.','result')}<tr><td>Clientes ativos sintéticos</td><td>${g.baseClients}</td><td>${g.clients}</td><td>${g.clients-g.baseClients}</td><td class="note">Novos clientes são uma coorte hipotética.</td></tr>${row('Custo de servir / cliente',g.baseCostPerClient,g.costPerClient,'Média do serviço ativo; exclui custos remanescentes e despesas centrais.')}</tbody></table></div>`;}
 function draw(){
+ $('scenarioFileStatus').textContent='';
  document.querySelectorAll('details[data-open]').forEach(d=>opened.set(d.dataset.open,d.open));
  result=CTS.evaluate(base,state);drawCube();const t=result.total;
  $('summary').innerHTML=[['Resultado da base',t.baseResult,'Inclui despesas centrais'],['Resultado do cenário',t.result,'Sem tributos/funding/perdas'],['Variação de resultado',t.result-t.baseResult,'Positivo = melhora aritmética'],['Custo de servir / cliente',t.costPerClient,t.clients+' clientes ativos sintéticos']].map(([label,n,note])=>`<div class="card"><span>${label}</span><strong class="${n<0?'neg':'pos'}">${fmt(n)}</strong><small>${note}</small></div>`).join('');
@@ -66,6 +67,7 @@ $('tableRoot').addEventListener('focusin',e=>{const el=e.target;if(!el.matches('
  el.select();
 });
 $('tableRoot').addEventListener('focusout',e=>{const el=e.target;if(!el.matches('input[data-scope]')||el.type==='checkbox'||!el.isConnected)return;
+ if(!el.value.trim()){el.setAttribute('aria-invalid','true');fail(Error('Preencha a célula ou use Desfazer antes de salvar.'));return;}
  if(el.getAttribute('aria-invalid')!=='true'&&el.dataset.money==='true')el.value=fmt(Number(el.dataset.current));
 });
 $('tableRoot').addEventListener('input',e=>{const el=e.target;if(!el.dataset.scope||el.type==='checkbox')return;if(el.value.trim())updateInput(el);});
@@ -81,6 +83,37 @@ $('export').addEventListener('click',()=>{
  const rows=[['product','channel','account','base_cents','scenario_cents']];for(const g of result.groups)for(const [name,b,s] of [['revenue',g.baseRevenue,g.revenue],['service',g.baseService,g.service],['marketing',0,g.marketing],['stranded',0,g.stranded],['result',g.baseResult,g.result]])rows.push([g.product,g.channel,name,b,s]);
  rows.push(['CENTRAL','NA','central',base.central,base.central],['TOTAL','ALL','result',result.total.baseResult,result.total.result]);
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cost-to-serve-dre-'+base.selection.month+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+let fileBusy=false;
+function fileControls(busy){fileBusy=busy;$('saveScenario').disabled=busy;$('openScenario').disabled=busy;}
+$('saveScenario').addEventListener('click',async()=>{
+ if(fileBusy)return;
+ fileControls(true);
+ try{
+  // A blank, partial or invalid draft must not silently export an older valid value.
+  for(const el of $('tableRoot').querySelectorAll('input[data-scope]:not(:disabled)')){
+   if(el.type==='checkbox')continue;
+   if(el.getAttribute('aria-invalid')==='true')throw Error('Corrija a célula inválida antes de salvar.');
+   CTS.parseCell(el.value,{money:el.dataset.money==='true'});
+  }
+  const selected={...base.selection},text=await CTSFiles.encode(base,state);
+  const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='cts-cenario-'+selected.month+'-'+selected.scenario+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('error').hidden=true;$('scenarioFileStatus').textContent='Download preparado. Guarde o arquivo para reabrir suas premissas e travas nesta mesma competência/base.';
+ }catch(e){fail(e);}finally{fileControls(false);}
+});
+$('openScenario').addEventListener('click',()=>{if(!fileBusy)$('scenarioFile').click();});
+$('scenarioFile').addEventListener('change',async()=>{
+ const file=$('scenarioFile').files[0];if(!file||fileBusy)return;
+ fileControls(true);
+ const requestedBase=base,requestedState=JSON.stringify(state);
+ try{
+  if(file.size>CTSFiles.MAX_BYTES)throw Error('Arquivo de cenário excede 128 KiB.');
+  const next=await CTSFiles.decode(requestedBase,await file.text());
+  if(base!==requestedBase||JSON.stringify(state)!==requestedState)throw Error('O cenário mudou durante a leitura. Abra o arquivo novamente.');
+  applyState(next);
+  $('scenarioFileStatus').textContent='Cenário reaberto e recalculado. Use Desfazer para voltar ao cenário anterior.';
+ }catch(e){fail(e);}finally{$('scenarioFile').value='';fileControls(false);}
 });
 load();
 
