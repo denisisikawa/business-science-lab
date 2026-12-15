@@ -116,6 +116,12 @@ delivered: independent completeness/calendar controls remain unimplemented.
 
 ## Invoice-to-journal control
 
+The exact control grain is **invoice_item_id**: one flattened invoice line.
+The API's `invoice`, `invoice_count`, `matched_invoices` and `exception_invoices`
+refer to those lines. Invoice headers are not modeled, so these counts must not
+be presented as distinct fiscal documents. In the formulas below, invoice `i`
+means this invoice-line key.
+
 This control enforces **invoice agreement in the same month**, a declared policy
 of this synthetic data model. It does not decide when revenue should be recognized
 under an accounting standard. The journal dataset is a revenue-only extract, not
