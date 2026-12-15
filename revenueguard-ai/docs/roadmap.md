@@ -20,8 +20,21 @@
 ## Benchmark plan
 Join detections to truth at item-period grain. Report true/false positives, recall and precision by defect type. Report underbilling and overbilling separately, exposure coverage by category, and amount error. Compare deterministic controls with optional ML on a separate noise scenario. For AI measure unsupported claims, evidence citations, latency and token/cost per investigation. No synthetic recovery is presented as realized revenue.
 
+## Verified increment — 2026-12-15
+
+The local Python control and browser now reconcile invoice amounts and posting
+periods against the revenue-only journal extract. Structural contracts, split
+postings, invoice-level non-netted differences, read-only CLI reports and an
+opt-in four-defect posting demo are implemented and tested. The browser runs
+the synchronized engine in Pyodide; its posting-evidence export was checked
+locally. This increment requires no new database or framework and does not
+integrate the separate dbt Finance Lab. Future stack milestones remain proposals.
+
+The original offline benchmark evaluates billing defects only. It does not measure
+journal accuracy, accounting compliance, live GL integration or financial recovery.
+
 ## Open decisions
 - Extend contract/line cardinality and churn before scaling to the target million rows.
 - Add realistic correlated defects, amendments, effective dates and invoice lifecycle.
 - Choose hosting only after profiling local runtime; free hosted APIs have quotas and terms that may change.
-- Keep the website landing page unchanged during development; feature the case only when validated.
+- Feature only verified functionality and explicit evidence boundaries on the portfolio landing page.

@@ -36,7 +36,7 @@ Default per item-month probabilities are 1% missing billing, 2% underbilling (20
 Each defect is labeled only in the restricted evaluation directory with correct expected amount, actual amount and signed exposure. The label file is not an ingestion source. Never use labels to tune or execute production-like detection; evaluate on held-out seeds and keep development/benchmark splits separate.
 
 ## Data quality
-Validate unique primary keys, foreign keys, item-month uniqueness, period coverage, nonnegative money, and invoice-to-ledger agreement. Intentional defects are business failures, not structural corruption. Future scenarios include duplicate invoices, missed indexation, unauthorized discounts, posting-period shifts, cancellations and meter failures.
+Validate unique primary keys, foreign keys, item-month uniqueness, period coverage, nonnegative money, and invoice-to-ledger agreement. Intentional defects are business failures, not structural corruption. Posting-period shifts are now covered by the invoice-to-journal control and optional demo below. Future scenarios include duplicate invoices, missed indexation, unauthorized discounts, cancellations and meter failures.
 
 ## Privacy
 No real customer names, identifiers, documents, contracts, bank information or employer data. IDs are generated from counters. Dataset is reproducible by seed and configuration.
@@ -76,7 +76,9 @@ system; supporting them needs a different grain and aggregation policy.
 Customer, contract and item references are validated, including unreferenced
 records in those input files. Contract bounds are inclusive monthly periods;
 usage before/after the linked contract fails explicitly. Invoice period is already
-linked to valid usage. Journal agreement is not validated. The manifest's currency is a synthetic scenario declaration,
+linked to valid usage. The combined control additionally checks the journal agreement
+described below; the billing-only `reconcile` entry point keeps its six-source scope.
+The manifest's currency is a synthetic scenario declaration,
 not a multi-currency parser. No source completeness or freshness is inferred from
 the rows received. Ground truth remains evaluation-only and is not read by the
 billing detector.
@@ -111,3 +113,67 @@ case. New tests reproduce the old 7-versus-8 mismatch and preserve the zero-invo
 variant without double counting. Financial amount and discrepancy formulas are
 unchanged. Received-row count does not prove that every expected item-month was
 delivered: independent completeness/calendar controls remain unimplemented.
+
+## Invoice-to-journal control
+
+This control enforces **invoice agreement in the same month**, a declared policy
+of this synthetic data model. It does not decide when revenue should be recognized
+under an accounting standard. The journal dataset is a revenue-only extract, not
+a balanced debit/credit ledger.
+
+`reconcile_all` loads the six billing inputs once and validates the seventh source
+before returning either result. Billing and journal findings remain separate.
+`reconcile_journal` is also available as a standalone read-only API. Neither reads
+ground-truth labels. CSV reads are local file reads, not a transactional snapshot
+of a live source system; callers must supply a stable batch.
+
+| Journal input | Contract |
+|---|---|
+| journal_id | Required, canonical and unique; duplicates fail before aggregation |
+| invoice_item_id | Required canonical reference to an existing validated invoice |
+| period | Real YYYY-MM; a different month is a business finding, not a repaired date |
+| recognized_cents | Nonnegative integer USD cents; no decimal, negative, exponent or NaN |
+| Posting grain | Multiple distinct journal IDs may legitimately reference one invoice |
+
+For invoice `i`, `B_i` is the billed amount and `P_i` is the sum of its received
+postings across periods. `gap_i = B_i - P_i`.
+
+- **MISSING_POSTING:** no posting row, including for a zero-value invoice.
+- **UNDERPOSTING / OVERPOSTING:** received postings sum below / above the invoice.
+- **POSTING_PERIOD_MISMATCH:** one or more postings have another period, even if
+  total amounts match or the off-period row has zero value.
+- **NO_INVOICES:** explicitly empty evidence; it is not a reconciled approval.
+
+Each exception invoice appears once, with all applicable issue codes and its
+journal IDs, periods and amounts. Repeated monetary values under different IDs
+are summed, so an actual duplicate posting appears as overposting; repeated IDs
+are structural corruption and fail closed. A recognized amount of zero is valid
+evidence, distinct from an absent row.
+
+Totals satisfy `billed - posted = unposted - excess_posted`, where
+`unposted = Σ max(gap_i, 0)` and `excess_posted = Σ max(-gap_i, 0)`. Opposing
+differences never cancel in those metrics. Monthly totals are supplementary:
++1 cent and −1 cent on different invoices in the same month still produce two
+invoice findings even though that month's net difference is zero.
+
+`off_period` sums postings outside their invoice month. It overlaps value gaps
+and is **not additive** with unposted/excess amounts. A moved posting is reported
+once at invoice grain; the monthly projection shows both period effects without
+declaring their sum a loss or recoverable exposure. `off_period_entries` preserves
+zero-valued timing exceptions. Detail and monthly ordering are deterministic.
+
+The CLI `controls.py --input <directory> --fail-on-exceptions` emits the combined
+JSON report, exits 1 on business findings or no invoice evidence and 2 on structural errors. Structural
+errors emit no partial JSON report and do not echo private identifiers in error
+reasons. The control never rewrites the CSV inputs.
+
+The browser's optional journal demonstration changes at most four distinct
+invoices in generated temporary data only: omit a posting, subtract one cent,
+add one cent and move a posting to the next month. Billing data, rates and its
+ground-truth evaluation remain unchanged. Small fixtures may have fewer affected
+invoices. The default generator still posts billed amounts in the invoice month;
+this is not independent real-world ledger evidence or a journal accuracy benchmark.
+
+Credit/reversal accounting, deferred revenue, FX, fiscal calendars, multiple
+currencies, source completeness/freshness, live GL integration, balanced journals
+and platform-scale execution remain outside this contract.

@@ -407,3 +407,39 @@ it; empty cells now retain an invalid marker and must be corrected or undone.
 Desktop and 390px layouts were inspected. The browser check is local evidence;
 hosted CI exercises computation and syntax. There is no autosave, shared scenario
 database, server audit trail, production-platform or performance-scale validation.
+
+## RevenueGuard invoice-to-journal evidence — 2026-12-15
+
+Added a separate invoice-grain journal agreement control under a declared same-month
+USD-cent policy. Seven source datasets are validated before the combined report is
+returned. Journal keys/references/periods/amounts fail closed; split postings are
+summed by invoice. Missing, under/over and wrong-period postings carry invoice/item
+and individual journal evidence. Value gaps are not netted across invoices; timing
+amounts overlap monetary gaps and are explicitly not additive exposure. Zero-value
+invoices still require a posting row; absent invoice evidence yields NO_INVOICES.
+
+Read-only CLI exit codes were tested: 0 no findings with invoice evidence,
+1 business findings or no invoice evidence with JSON report,
+2 input corruption without partial JSON. Unknown identifiers are not echoed in error
+reasons. Source immutability, label independence, deterministic journal ordering,
+monthly reconciliation and offsetting one-cent errors with equal monthly totals
+were verified. An optional demo mutates up to four invoices' generated temporary
+journals, preserving billing inputs and its benchmark; counts match the actual data.
+
+Local RevenueGuard unittest: 43 passed, including 18 new journal-control tests.
+Root pytest: 148 passed, one optional Spark skip, 50 subtests passed.
+Both local Python modules are checked
+against their embedded browser source. JavaScript syntax also enters the dedicated CI.
+
+Real local browser/Pyodide execution passed: clean default 1,000-customer/12-month
+scenario; 100-customer/two-month/zero-billing-defect fixture with four distinct
+posting findings over 400 invoices; billing/benchmark invariance; PT/EN labels;
+JSON download and independent cent-level evidence/monthly checks; recovery to clean
+journals after disabling the demo. Desktop/390px layouts were inspected, and monetary
+cards were adjusted to prevent broken amounts on narrow screens. These are local
+browser results, not hosted CI browser automation or production validation.
+
+No balanced double-entry ledger, IFRS/ASC 606 recognition, FX/credits, live source
+freshness/completeness, GL connector or platform-scale benchmark is implemented.
+The baseline generator's postings derive from invoices, and the journal demo is
+not a new accuracy benchmark. dbt Finance Lab and native Databricks stay separate.

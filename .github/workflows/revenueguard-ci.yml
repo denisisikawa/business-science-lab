@@ -19,3 +19,16 @@ jobs:
       - run: python -m unittest discover -s tests -v
         working-directory: revenueguard-ai
       - run: python -m compileall -q revenueguard-ai
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check browser JavaScript syntax
+        run: |
+          node - <<'JS'
+          const fs = require('node:fs'), vm = require('node:vm');
+          const html = fs.readFileSync('docs/revenueguard-sandbox/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+          if (scripts.length !== 1) throw Error('Expected one inline browser bundle');
+          new vm.Script(scripts[0][1], {filename: 'revenueguard-browser.js'});
+          console.log('RevenueGuard browser JavaScript syntax passed');
+          JS

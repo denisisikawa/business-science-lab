@@ -172,12 +172,15 @@ class InputContractTests(unittest.TestCase):
         result,received=self.zero_metered_case(keep_invoice=True)
         self.assertEqual(result['events'],received)
 
-    def test_local_and_browser_engine_source_are_identical(self):
+    def test_local_and_browser_sources_are_identical(self):
         project=Path(__file__).resolve().parents[1]
         html=(project.parent/'docs/revenueguard-sandbox/index.html').read_text(encoding='utf-8')
-        match=re.search(r'const\s+ENGINE\s*=\s*',html)
-        embedded,_=json.JSONDecoder().raw_decode(html[match.end():])
-        self.assertEqual(embedded,(project/'sandbox_engine.py').read_text(encoding='utf-8'))
+        for constant,filename in [('ENGINE','sandbox_engine.py'),('SOURCE','simulator.py')]:
+            with self.subTest(source=constant):
+                match=re.search(r'const\s+'+constant+r'\s*=\s*',html)
+                self.assertIsNotNone(match)
+                embedded,_=json.JSONDecoder().raw_decode(html[match.end():])
+                self.assertEqual(embedded,(project/filename).read_text(encoding='utf-8'))
 
 if __name__=='__main__':
     unittest.main()
