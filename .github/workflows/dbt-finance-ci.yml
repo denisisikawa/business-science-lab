@@ -52,3 +52,6 @@ jobs:
 
       - name: Verify independent cost-center catalog and references
         run: python scripts/check_cost_center_mutations.py
+
+      - name: Verify transaction identifiers before integer conversion
+        run: python scripts/check_record_id_input_mutations.py
