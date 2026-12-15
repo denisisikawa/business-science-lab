@@ -1,0 +1,502 @@
+{
+  "schema_version": 1,
+  "control_contract": "revenueguard-usd-same-period-v1",
+  "currency": "USD",
+  "amount_unit": "cent",
+  "examples": [
+    {
+      "id": "clean",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 20000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 0,
+      "excess_posted": 0,
+      "off_period": 0,
+      "exception_items": 0,
+      "billing_issues": [],
+      "posting_issues": []
+    },
+    {
+      "id": "billing",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 8000,
+          "posted": 8000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-01",
+              "cents": 8000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 18000,
+      "posted": 18000,
+      "billing_under": 2000,
+      "billing_over": 0,
+      "unposted": 0,
+      "excess_posted": 0,
+      "off_period": 0,
+      "exception_items": 0,
+      "billing_issues": [
+        {
+          "contract": "CT-DEMO",
+          "item": "A",
+          "period": "2025-01",
+          "product": "Fictional license",
+          "quantity": 1,
+          "unit_price": 10000,
+          "invoice": "I-A",
+          "expected": 10000,
+          "actual": 8000,
+          "gap": 2000,
+          "defect": "UNDERBILLING"
+        }
+      ],
+      "posting_issues": []
+    },
+    {
+      "id": "missing",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 0,
+          "entries": []
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 10000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 10000,
+      "excess_posted": 0,
+      "off_period": 0,
+      "exception_items": 1,
+      "billing_issues": [],
+      "posting_issues": [
+        {
+          "invoice": "I-A",
+          "item": "A",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 0,
+          "gap": 10000,
+          "off_period": 0,
+          "issues": [
+            "MISSING_POSTING"
+          ],
+          "journals": []
+        }
+      ]
+    },
+    {
+      "id": "under",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 9000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-01",
+              "cents": 9000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 19000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 1000,
+      "excess_posted": 0,
+      "off_period": 0,
+      "exception_items": 1,
+      "billing_issues": [],
+      "posting_issues": [
+        {
+          "invoice": "I-A",
+          "item": "A",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 9000,
+          "gap": 1000,
+          "off_period": 0,
+          "issues": [
+            "UNDERPOSTING"
+          ],
+          "journals": [
+            {
+              "journal_id": "J-A",
+              "period": "2025-01",
+              "recognized_cents": 9000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "over",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 11000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-01",
+              "cents": 11000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 21000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 0,
+      "excess_posted": 1000,
+      "off_period": 0,
+      "exception_items": 1,
+      "billing_issues": [],
+      "posting_issues": [
+        {
+          "invoice": "I-A",
+          "item": "A",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 11000,
+          "gap": -1000,
+          "off_period": 0,
+          "issues": [
+            "OVERPOSTING"
+          ],
+          "journals": [
+            {
+              "journal_id": "J-A",
+              "period": "2025-01",
+              "recognized_cents": 11000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "period",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-02",
+              "cents": 10000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 20000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 0,
+      "excess_posted": 0,
+      "off_period": 10000,
+      "exception_items": 1,
+      "billing_issues": [],
+      "posting_issues": [
+        {
+          "invoice": "I-A",
+          "item": "A",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 10000,
+          "gap": 0,
+          "off_period": 10000,
+          "issues": [
+            "POSTING_PERIOD_MISMATCH"
+          ],
+          "journals": [
+            {
+              "journal_id": "J-A",
+              "period": "2025-02",
+              "recognized_cents": 10000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "offset",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 9000,
+          "entries": [
+            {
+              "id": "J-A",
+              "period": "2025-01",
+              "cents": 9000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 11000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 11000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 20000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 1000,
+      "excess_posted": 1000,
+      "off_period": 0,
+      "exception_items": 2,
+      "billing_issues": [],
+      "posting_issues": [
+        {
+          "invoice": "I-A",
+          "item": "A",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 9000,
+          "gap": 1000,
+          "off_period": 0,
+          "issues": [
+            "UNDERPOSTING"
+          ],
+          "journals": [
+            {
+              "journal_id": "J-A",
+              "period": "2025-01",
+              "recognized_cents": 9000
+            }
+          ]
+        },
+        {
+          "invoice": "I-B",
+          "item": "B",
+          "period": "2025-01",
+          "billed": 10000,
+          "posted": 11000,
+          "gap": -1000,
+          "off_period": 0,
+          "issues": [
+            "OVERPOSTING"
+          ],
+          "journals": [
+            {
+              "journal_id": "J-B",
+              "period": "2025-01",
+              "recognized_cents": 11000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "items": [
+        {
+          "item": "A",
+          "invoice": "I-A",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-A1",
+              "period": "2025-01",
+              "cents": 6000
+            },
+            {
+              "id": "J-A2",
+              "period": "2025-01",
+              "cents": 4000
+            }
+          ]
+        },
+        {
+          "item": "B",
+          "invoice": "I-B",
+          "period": "2025-01",
+          "expected": 10000,
+          "billed": 10000,
+          "posted": 10000,
+          "entries": [
+            {
+              "id": "J-B",
+              "period": "2025-01",
+              "cents": 10000
+            }
+          ]
+        }
+      ],
+      "expected": 20000,
+      "billed": 20000,
+      "posted": 20000,
+      "billing_under": 0,
+      "billing_over": 0,
+      "unposted": 0,
+      "excess_posted": 0,
+      "off_period": 0,
+      "exception_items": 0,
+      "billing_issues": [],
+      "posting_issues": []
+    }
+  ]
+}

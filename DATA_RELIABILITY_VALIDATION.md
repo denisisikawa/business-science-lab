@@ -443,3 +443,31 @@ No balanced double-entry ledger, IFRS/ASC 606 recognition, FX/credits, live sour
 freshness/completeness, GL connector or platform-scale benchmark is implemented.
 The baseline generator's postings derive from invoices, and the journal demo is
 not a new accuracy benchmark. dbt Finance Lab and native Databricks stay separate.
+
+## RevenueGuard learning path with executable examples — 2026-12-15
+
+The Portuguese README now introduces the business problem and two independent
+comparisons before technical details. The previous technical content is preserved
+in docs/TECHNICAL_GUIDE.md, with local links adjusted. A standalone concept guide
+adds a fictional analyst story, a three-record flow, eight selectable examples,
+interpretation/next-action explanations and a 15-term glossary. The guide needs
+no Python/CDN runtime; its tables use small precomputed, explicitly fictional data.
+
+scripts/check_guide_examples.py creates seven source CSVs in a temporary directory,
+calls the real reconcile_all API and compares eight outcomes with independent
+financial expectations: clean, underbilling with matching journal, missing posting,
+under/overposting, wrong month, compensating errors and valid split postings.
+It also reconciles the displayed item table with the control totals. Default mode
+detects drift in the published JSON; --write regenerates it only after review.
+All eight examples passed locally and enter the dedicated CI. This is executable
+educational evidence, not a new accuracy, financial-recovery or performance metric.
+
+The existing 43 RevenueGuard tests passed again. Portfolio HTML passed with nine
+cards, 430 translated elements, 13 anchors and 28 local resources. Main sandbox
+and guide JavaScript syntax and README/technical-guide local links passed.
+Local browser checks passed for all eight case controls, correct independent
+control states, evidence disclosure, keyboard activation, case deep links, glossary
+navigation, missing-data error display/recovery and mobile page containment.
+Desktop and 390px layouts were inspected. The example navigation's hash-change
+handling was corrected during browser verification. Existing engine formulas,
+input contracts, simulation and journal controls were not changed.

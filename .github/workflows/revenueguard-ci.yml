@@ -19,6 +19,8 @@ jobs:
       - run: python -m unittest discover -s tests -v
         working-directory: revenueguard-ai
       - run: python -m compileall -q revenueguard-ai
+      - name: Recompute the published learning examples
+        run: python revenueguard-ai/scripts/check_guide_examples.py
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -32,3 +34,4 @@ jobs:
           new vm.Script(scripts[0][1], {filename: 'revenueguard-browser.js'});
           console.log('RevenueGuard browser JavaScript syntax passed');
           JS
+      - run: node --check docs/revenueguard-sandbox/guide.js
