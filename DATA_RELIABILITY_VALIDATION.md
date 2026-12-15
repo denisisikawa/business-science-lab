@@ -349,3 +349,36 @@ Portfolio HTML and RevenueGuard JavaScript syntax passed; local/embedded Python
 source parity passed. A live Pyodide browser run was not performed. UI labels now
 say processed events to distinguish received evidence from source completeness.
 No production, financial recovery or accuracy claim is made.
+
+## Exact transaction identifiers before conversion — 2026-12-15
+
+An isolated build reproduced a silent identity change: CSV record_id 1.4 became
+INTEGER 1 while all 30 previous dbt nodes passed. Financial amounts and monthly
+reconciliation did not expose the changed key. The raw seed now keeps record_id
+as VARCHAR. A shared lexical/range macro, raw data test and evaluated staging
+guard reject noncanonical/nonpositive/out-of-range identifiers before conversion.
+The contract is the existing positive INTEGER key, not a universal business-code
+format. Text identifiers with significant leading zeros require another contract.
+
+Local dbt build --full-refresh passed all 31 nodes: 26 data tests, two models and
+three seeds. Compiled SQL rejected 13 invalid identifier representations and
+accepted three exact keys including the INTEGER maximum. An actual isolated dbt
+build with a fractional CSV identifier failed the raw test and skipped staging
+and mart. Mutation fixtures use memory or disposable projects; the source database
+is attached read-only. Existing synthetic seed databases need the documented type
+migration; no production migration or global pipeline rollback is claimed.
+
+All existing dbt verifiers passed again: monetary input and real negative build,
+three output-contract rejections, seven reconciliation mutations, ten coverage/
+scope cases, seven transaction-domain mutations, seven catalog/reference mutations
+and the offsetting-errors example. Local environment: Python 3.11.9, dbt-core
+1.12.7, dbt-duckdb 1.11.1 and DuckDB 2.0.1. A sandbox-specific temporary-directory
+path was unsuitable for the adapter; using a workspace-local temp directory
+resolved that local invocation issue before the successful isolated builds.
+
+Root regression: 130 passed, one optional Spark skip and 38 subtests passed.
+Portfolio HTML validation passed with nine cards, 427 translated elements,
+13 anchors and 27 resources; JavaScript syntax passed. The landing page adds only
+the verified pre-conversion input control, preserving layout and visual identity.
+There is no new Databricks, Delta, Genie, Power BI, historical/SCD or incremental
+reprocessing validation. dbt, RevenueGuard and the native pipeline stay separate.

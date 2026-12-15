@@ -377,3 +377,45 @@ rateio, autorização de alteração do cadastro, histórico SCD ou catálogo ex
 Uma base inteira vazia exige um controle independente de completude. O teste é
 executado pelo workflow; não configura uma foreign key no banco de produção.
 RevenueGuard e o pipeline Databricks nativo permanecem separados.
+
+## Identidade do lançamento antes do cast — 2026-12-15
+
+Um identificador não pode ser arredondado para parecer válido. Na reprodução
+isolada, trocar o primeiro `record_id` do CSV por `1.4` ainda aprovava os 30 nós
+do build anterior: o staging convertia esse valor em `1`, enquanto valores,
+contagens e reconciliações continuavam iguais.
+
+O seed agora preserva `record_id` como `varchar`. A
+[macro compartilhada](macros/finance_record_id_is_valid.sql) aceita somente a
+representação canônica de um inteiro positivo entre `1` e `2147483647`, sem
+frações, notação científica, sinal, espaços ou zeros à esquerda. Essa política
+pertence ao identificador `INTEGER` deste caso fictício; códigos de negócio
+com zeros significativos devem ter outro contrato, preservado como texto.
+
+O [teste bruto](tests/assert_finance_record_id_input.sql) bloqueia descendentes
+em `dbt build`. A expressão de staging usa a mesma regra e gera erro quando
+avaliada com entrada inválida, em vez de reparar ou arredondar a chave.
+Unicidade continua sendo um controle separado; criar uma view sem consultar
+suas linhas não comprova validação dos dados.
+
+Na base sintética existente, a troca de tipo do seed exige recriação:
+
+```bash
+dbt build --full-refresh --profiles-dir .
+python scripts/check_record_id_input_mutations.py
+```
+
+Use `--full-refresh` somente na base local de demonstração. O verificador
+executa o SQL compilado em memória com a origem somente para leitura e usa
+um projeto temporário para testar o build negativo real. A CI executa o mesmo
+verificador. Não há alteração de cálculo financeiro, histórico SCD, idempotência
+incremental ou validação em Databricks nesta entrega.
+
+Validação local em 15/12/2026: build com 31 nós aprovados (26 testes de dados,
+dois modelos e três seeds). O verificador rejeitou 13 entradas inválidas no
+controle bruto e na avaliação do staging; aceitou três identificadores exatos,
+incluindo `2147483647`. Um build isolado com `1.4` no CSV falhou no teste bruto
+e deixou staging e mart como `skipped`.
+
+Referência técnica consultada em 15/12/2026:
+[configuração de tipos dos seeds no dbt](https://docs.getdbt.com/reference/resource-configs/column_types).

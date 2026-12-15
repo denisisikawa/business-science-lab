@@ -20,6 +20,7 @@ seeds:
         cost_center_name: varchar
     finance_costs:
       +column_types:
+        record_id: varchar
         amount_brl: varchar
     finance_reporting_scope:
       +column_types:
