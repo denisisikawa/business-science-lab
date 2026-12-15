@@ -7,6 +7,9 @@ Três abas: **DRE e simulações**, **Entenda o método** e **Arquitetura e cubo
 com abertura por área interna e por cliente fictício. Valores base/cenário/delta,
 edição de premissas na tabela, retirada de produto/canal, restauração e exportação
 CSV. As abas preservam o cenário em memória; recarregar restaura a base.
+Use **Salvar cenário** para guardar premissas e travas em JSON e **Abrir cenário**
+para retomá-las depois de recarregar. O arquivo é conferido contra a base de
+cálculo selecionada e seus resultados são recalculados.
 
 A aba educativa explica ABC, TBM, TDABC, taxas, tarifas, direcionadores, volume,
 mix, capacidade, custos evitáveis e showback/chargeback. Um minilaboratório
@@ -96,6 +99,7 @@ parâmetros têm limites; entradas inválidas não substituem o último cenário
 ```bash
 node macro-fpa/synthetic-banking/test-cost-impact.cjs
 node macro-fpa/synthetic-banking/test-dre.cjs
+node macro-fpa/synthetic-banking/test-scenario-files.cjs
 node --check docs/cost-to-serve-dre/app.js
 python scripts/check_portfolio_site.py
 ```
@@ -207,3 +211,41 @@ São nove formatos monetários válidos, quinze exemplos rejeitados e verificaç
 de inteiros/entrada parcial na suíte. Isso não adiciona importação genérica de
 planilhas, moedas estrangeiras ou fórmulas. O visual e a regra de exclusão de
 produto foram preservados.
+
+## Salvar e reabrir cenários — 15/12/2026
+
+1. Edite receitas, pesos, marketing ou orçamento do canal; congele os custos
+   desejados com Ⅱ. Clique em **Salvar cenário** para baixar o arquivo JSON.
+2. Depois de recarregar, selecione a mesma competência e base de custos
+   (realizado ou orçado). Clique em **Abrir cenário** e escolha o arquivo.
+3. A DRE e o cubo são recalculados. Abrir um arquivo é uma única etapa de
+   Desfazer/Refazer. Arquivos rejeitados preservam o último estado válido.
+
+O contrato `cost-to-serve-scenario`, versão 1, guarda apenas premissas, período,
+base de custos, versão explícita do motor e fingerprint SHA-256 da base de
+cálculo. Não importa valores de resultado prontos. A representação usada no hash
+ordena chaves de objetos e preserva a ordem dos arrays que participa do desempate
+de centavos. Mesmo que o total mensal não mude, uma mudança de atribuição na base
+impede a abertura do arquivo antigo. Mudanças de cálculo devem atualizar
+`CTS.RULE_VERSION`; não há migração automática entre versões.
+
+O limite é 128 KiB. Schema/versão incompatível, campos desconhecidos, referências
+inexistentes, tipos incorretos, limites de negócio e travas inviáveis são
+rejeitados. Produto excluído não pode guardar travas ou orçamento ocultos.
+Uma célula vazia/inválida deve ser corrigida ou desfeita antes de salvar. Se o
+período ou as premissas mudarem durante a leitura, a abertura é cancelada.
+
+O arquivo permite retomar uma sessão local; não implementa banco de cenários,
+autosave, colaboração, aprovação ou trilha de auditoria em servidor. O hash
+identifica a base compatível; não autentica o autor nem aprova premissas.
+Web Crypto é usado localmente em HTTPS/localhost, sem enviar o cenário a serviços.
+
+Validação local: 24 combinações de mês/base preservaram premissas, DRE, cubo e
+travas após ida e volta; 23 arquivos incompatíveis/malformados foram rejeitados,
+além de uma base com mesmo total e atribuição diferente. Captura estável durante
+operação assíncrona e imutabilidade da base foram verificadas. Os 24 cenários e
+576 verificações anteriores passaram novamente. Navegador local: download real,
+restauração após reload, Desfazer/Refazer, arquivo inválido/grande/de outro período,
+célula vazia e recuperação após rejeição passaram. Desktop e 390px inspecionados.
+A CI executa os testes do módulo/cálculo e sintaxe; as interações de navegador
+foram verificadas localmente.
