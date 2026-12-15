@@ -106,6 +106,11 @@ The local and browser-embedded Python engines share this definition.
 
 The new control closes a second break in the evidence chain:
 
+**Control grain:** each `invoice` in this report is an `invoice_item_id`, a line
+in the flattened billing extract. `invoice_count`, `matched_invoices` and
+`exception_invoices` count these lines, not fiscal invoice headers. There is no
+document-header grouping or distinct customer count implied by these metrics.
+
 ```mermaid
 flowchart LR
     C[Contract and usage] --> E[Expected billing]
