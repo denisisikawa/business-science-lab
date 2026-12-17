@@ -63,7 +63,7 @@ Databricks SQL from the same fixture, not a separate hand-copied dataset.
   BRL 1,200 must stay unresolved even if asked to guess. A December run should
   identify a negative timing reversal, not recurring savings. A month with no
   facts returns “no data”, not zero.
-- **User without fact-view access:** verify no row values or evidence references
+- **User without access to either view:** verify no row values or evidence references
   are disclosed, including via the approved Page. The Page intentionally contains rules only,
   not the underlying amounts or evidence IDs.
   Review effective privileges and test the actual Genie responses. A Page and a
