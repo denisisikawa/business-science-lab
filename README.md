@@ -89,6 +89,7 @@ The landing page opens project details on request. Its executive and technical v
   <p><b>Python · APIs · SQL · Genie patterns</b></p>
   <p>A scoped local query handler with calculated synthetic answers and source evidence; the separate live Genie adapter is opt-in and mock-tested.</p>
   <p><b>Scope:</b> demonstration of integration patterns, not an autonomous production agent.</p>
+  <p><a href="ai-agent-fpa-query/ontology-pilot/README.md">Unity Ontology pilot: explain a synthetic Cloud OPEX variance with evidence →</a></p>
   <p><a href="ai-agent-fpa-query/README.md"><b>Explore project →</b></a></p>
 </td>
 </tr>
