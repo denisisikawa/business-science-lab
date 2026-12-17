@@ -18,6 +18,11 @@ seeds:
       +column_types:
         cost_center: varchar
         cost_center_name: varchar
+    finance_cost_center_validity:
+      +column_types:
+        cost_center: varchar
+        valid_from: varchar
+        valid_to: varchar
     finance_costs:
       +column_types:
         record_id: varchar

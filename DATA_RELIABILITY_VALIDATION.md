@@ -4,6 +4,44 @@ All financial inputs and results below are synthetic. No live Databricks workspa
 JDBC source or Genie space was used. This is evidence for the documented demo
 scope, not a production certification or employer result.
 
+## dbt monthly cost-center validity — 2026-12-17
+
+An independent synthetic seed now declares permitted monthly intervals separately
+from the current cost-center labels. Raw dates remain VARCHAR; the data test
+requires canonical real month-start dates, a known center, unique starts, ordered
+ends, no overlaps and exactly one interval for each staged transaction and each
+independently expected reporting group. End dates are exclusive; NULL is open-ended.
+Gaps without facts or declared scope are permitted. No financial formula changed.
+
+Local environment: Python 3.11.9, dbt-core 1.12.7, dbt-duckdb 1.11.1, DuckDB 2.0.1.
+`dbt build --full-refresh --profiles-dir .` passed all 33 nodes: 27 data tests,
+two models and four seeds. `check_cost_center_validity_mutations.py` detected
+20 invalid scenarios and accepted four valid scenarios against compiled SQL in
+memory; the original database was attached read-only. Checks include canonical
+dates, references, duplicate/overlapping intervals, start/end boundaries, a gap,
+empty validity and independent future fact/scope use. Positive cases cover
+adjacent intervals, an open end, a renamed current label and an unused future center.
+
+In a temporary project, two real builds with identical inputs produced identical
+18-group mart snapshots. Moving CC-100's exclusive end to March 1 made a real
+build fail this test with exactly six diagnostics: three staged transactions and
+three expected scope groups for March. Those overlapping diagnostics are not
+six financial losses or six distinct mart groups. This proves same-input full
+rebuild stability in the fixture; it does not establish incremental idempotency.
+
+The test depends on staging. It may fail after models have been materialized;
+it is not an in-query guard, transactional rollback or atomic publication barrier.
+`dbt run` alone does not execute it. Publication must respect the complete build
+result; governed promotion has not been implemented. This is validity policy,
+not SCD attribute history, approval/authorship tracking or historical ingestion.
+No Databricks or Power BI runtime was used. RevenueGuard remains separate.
+
+Root regression: 148 tests passed, one optional Spark test skipped and 50 subtests
+passed. These counts overlap earlier component suites and must not be added to
+them. Portfolio HTML validation passed with nine closed cards, 431 translated
+elements, 13 anchors and 28 local resources; no browser interaction was retested
+for this text-only portfolio update.
+
 ## Forecast
 
 `python -m pytest tests/test_it_cost_forecast.py`: 20 tests passed locally.
