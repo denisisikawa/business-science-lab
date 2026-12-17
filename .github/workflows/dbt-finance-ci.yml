@@ -55,3 +55,6 @@ jobs:
 
       - name: Verify transaction identifiers before integer conversion
         run: python scripts/check_record_id_input_mutations.py
+
+      - name: Verify monthly cost-center validity and historical boundaries
+        run: python scripts/check_cost_center_validity_mutations.py

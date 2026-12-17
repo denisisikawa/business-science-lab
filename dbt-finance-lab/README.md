@@ -177,6 +177,7 @@ dbt build --profiles-dir .
 python scripts/demonstrate_offsetting_errors.py
 python scripts/check_reconciliation_mutations.py
 python scripts/check_reporting_scope_mutations.py
+python scripts/check_cost_center_validity_mutations.py
 # Opcional: gerar a documentação de dependências
 dbt docs generate --profiles-dir .
 ```
@@ -372,8 +373,9 @@ vazio; chave com espaços; e catálogo vazio com fatos existentes. Renomear um
 rótulo e cadastrar um centro ainda sem uso são permitidos. O banco de origem é
 anexado somente para leitura; alterações de teste são revertidas.
 
-Trata-se de integridade referencial no snapshot atual. Não há vigência, hierarquia,
-rateio, autorização de alteração do cadastro, histórico SCD ou catálogo externo.
+Esta revisão verificava integridade referencial no snapshot atual. A vigência mensal
+foi acrescentada em 17/12, conforme a seção abaixo. Hierarquia, rateio, autorização
+de alteração do cadastro, histórico SCD de atributos e catálogo externo seguem fora do caso.
 Uma base inteira vazia exige um controle independente de completude. O teste é
 executado pelo workflow; não configura uma foreign key no banco de produção.
 RevenueGuard e o pipeline Databricks nativo permanecem separados.
@@ -419,3 +421,65 @@ e deixou staging e mart como `skipped`.
 
 Referência técnica consultada em 15/12/2026:
 [configuração de tipos dos seeds no dbt](https://docs.getdbt.com/reference/resource-configs/column_types).
+
+## Centro conhecido, mas encerrado: vigência mensal — 2026-12-17
+
+Um centro pode existir no cadastro e já não poder receber custos em determinado
+mês. Conferir somente a chave não detecta esse erro. O novo
+[cadastro de vigências fictícias](seeds/finance_cost_center_validity.csv) separa
+**quem é o centro** de **quando ele pode participar deste reporte mensal**.
+
+| Centro | Início incluído | Fim excluído | Resultado neste exemplo |
+|---|---|---|---|
+| CC-100 | 01/01/2026 | 01/04/2026 | Janeiro, fevereiro e março permitidos; abril não |
+| CC-200 | 01/01/2026 | Em aberto | A partir de janeiro, sem encerramento declarado |
+
+O fim é o **primeiro mês não permitido**. Encerrar CC-100 em 01/03, portanto,
+invalida março. Essa é uma política fictícia de competência mensal, não uma regra
+contábil universal. Reaberturas podem usar intervalos adjacentes ou separados,
+desde que não se sobreponham e não haja uso nos meses sem vigência.
+
+O [teste de vigência](tests/assert_cost_center_validity.sql) verifica:
+
+- Datas no formato exato `AAAA-MM-01`, mantidas como texto antes da validação;
+  fim vazio no CSV significa aberto. Não há correção automática de datas.
+- Chave conhecida, início único por centro, fim posterior ao início e intervalos
+  sem sobreposição. Dois intervalos podem se encontrar no mesmo limite.
+- **Exatamente uma vigência** para cada lançamento recebido e para cada grupo
+  do escopo de reporte independente. A ausência de lançamento não elimina a
+  obrigação declarada no escopo.
+
+### Evidência reproduzível e limites
+
+```bash
+dbt build --profiles-dir .
+python scripts/check_cost_center_validity_mutations.py
+```
+
+Em 17/12/2026, o build local aprovou **33 nós: 27 testes de dados, dois modelos
+e quatro seeds**. O verificador detectou 20 cenários inválidos e aceitou quatro
+cenários válidos, usando cópias em memória e a origem somente para leitura.
+Em projeto temporário, dois builds com as mesmas entradas preservaram os 18
+grupos do mart; antecipar o encerramento para março fez o build real falhar com
+seis ocorrências: três lançamentos e três grupos esperados daquele mês. Essas
+ocorrências não são seis perdas financeiras nem seis grupos distintos do mart.
+
+**Execute `dbt build` ou `dbt test`: `dbt run` sozinho não executa este controle.**
+Este teste depende do staging e pode falhar depois de modelos terem sido
+materializados. Ele não garante bloqueio prévio, rollback do mart nem publicação
+atômica. Um consumidor precisa respeitar o resultado completo do build antes de
+publicar os dados; essa promoção governada não foi implementada neste laboratório.
+
+A entrega valida períodos autorizados para o caso. Não preserva versões de nomes
+ou hierarquias (SCD), não registra quem aprovou uma mudança e não reconstrói
+automaticamente o passado. Repetir o build completo não comprova idempotência
+incremental. Não houve execução em Databricks e o caso continua separado de
+RevenueGuard.
+
+**Glossário:** vigência é o intervalo permitido; competência é o mês ao qual o
+custo pertence; intervalo `[início, fim)` inclui o início e exclui o fim; SCD é
+uma técnica para guardar versões históricas dos atributos de um cadastro.
+
+Referências técnicas consultadas em 17/12/2026:
+[testes de dados](https://docs.getdbt.com/docs/build/data-tests) e
+[comando build](https://docs.getdbt.com/reference/commands/build) do dbt.
