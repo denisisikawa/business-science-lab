@@ -316,28 +316,36 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 
 #project-lakehouse .finance-cover-message{font-size:clamp(10px,2.4cqw,13px);line-height:1.45;color:#e1bf88} #project-lakehouse .cover-visual{border:0;background:transparent;box-shadow:none;padding:0} #project-lakehouse .finance-evolution-art{height:auto;background:#170e17} #project-lakehouse .finance-evolution-art::before{display:none} #project-lakehouse .finance-evolution-art img{display:block;width:100%;height:auto}
 
-/* Featured FP&A case: proof first, implementation details on demand. */
-#project-ai{border-color:#9a6d61}
-#project-ai>.fpa-section-head{background:linear-gradient(115deg,#392034,#211522 74%);padding:clamp(16px,3vw,30px);border-radius:13px 13px 0 0;} #project-ai>.project-expanded{padding-top:14px}
-#project-ai .fpa-hero{display:grid;grid-template-columns:minmax(220px,.82fr) minmax(0,1.18fr);gap:clamp(18px,4vw,42px);align-items:start;padding:clamp(18px,3vw,36px);border:1px solid #704a5f;border-radius:14px;background:linear-gradient(150deg,#321d2e,#231824);}
-#project-ai .fpa-video{margin:0;min-width:0;max-width:400px}
-#project-ai .fpa-video video{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;border:1px solid #705063;border-radius:10px;background:#120c15;}
-#project-ai .fpa-video figcaption{margin-top:.55rem;line-height:1.45;color:#d4b9cb;font-size:.82rem}
-#project-ai .fpa-result{min-width:0}
-#project-ai .fpa-eyebrow{color:#e1bf88;letter-spacing:.13em;text-transform:uppercase;font-size:.77rem;font-weight:750}
-#project-ai .fpa-result h3{margin:.45rem 0 .75rem;color:#fff0e8;font-size:clamp(1.55rem,3vw,2.75rem);line-height:1.12}
-#project-ai .fpa-result p,#project-ai .fpa-chapter p{color:#ecd8e2;line-height:1.58;}
-#project-ai .fpa-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1.15rem 0;}
-#project-ai .fpa-metrics div{padding:.7rem .7rem .8rem;border:1px solid #684558;border-radius:9px;background:#211421;min-width:0;}
-#project-ai .fpa-metrics strong{display:block;color:#e1bf88;font-size:clamp(1rem,2.5vw,1.5rem);line-height:1.2;}
-#project-ai .fpa-metrics span{display:block;font-size:.78rem;margin-top:.25rem;line-height:1.3;color:#e8d3df;}
-#project-ai .fpa-chapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-#project-ai .fpa-chapter{scroll-margin-top:105px;padding:clamp(13px,2vw,22px);border:1px solid #664255;border-radius:11px;background:#261826;min-width:0}
-#project-ai .fpa-chapter summary{cursor:pointer;color:#f1d8bc;font-weight:750;}
-#project-ai .fpa-chapter a,#project-ai .fpa-result a,#project-ai .fpa-video a{color:#f3d29b;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
-#project-ai .fpa-chapter ul{padding-left:1.15rem;color:#ecd8e2}
-#project-ai a:focus-visible,#project-ai summary:focus-visible,#project-ai video:focus-visible{outline:2px solid #f3d29b;outline-offset:3px}
-@media(max-width:690px){#project-ai .fpa-hero,#project-ai .fpa-chapters{grid-template-columns:1fr}#project-ai .fpa-video{max-width:min(100%,380px);width:100%;margin-inline:auto}}
+
+/* Featured FP&A case: the only full-width item in the catalog grid. */
+#project-ai.fpa-showcase{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:0;align-items:stretch;background:#231522;border:1px solid #80586c;border-radius:15px;overflow:hidden}
+#project-ai[hidden],#project-ai[hidden]+.fpa-rest-title{display:none}
+#project-ai .fpa-art{position:relative;min-width:0;min-height:100%;background:#220e1d;overflow:hidden}
+#project-ai .fpa-art img{display:block;width:100%;height:100%;min-height:240px;aspect-ratio:3/2;object-fit:cover}
+#project-ai .fpa-time{position:absolute;left:16px;bottom:15px;padding:.36rem .58rem;border-radius:7px;border:1px solid #9d7756;background:#1e111b;color:#f0daae;font:750 .74rem var(--display,Manrope,sans-serif)}
+#project-ai .fpa-copy{min-width:0;align-self:center;padding:clamp(18px,3vw,36px)}
+#project-ai .fpa-eyebrow,.fpa-rest-title{font:750 .72rem var(--display,Manrope,sans-serif);letter-spacing:.13em;text-transform:uppercase;color:#e1bf88}
+#project-ai h3{margin:.55rem 0 .72rem;color:#fff0e8;font:750 clamp(1.48rem,3vw,2.38rem)/1.14 var(--display,Manrope,sans-serif);overflow-wrap:normal}
+#project-ai .fpa-deck{margin:0;color:#dbc5d2;font-size:clamp(.90rem,1.36vw,1.02rem);line-height:1.55;max-width:44ch}
+#project-ai .fpa-actions{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;margin-top:1.1rem}
+#project-ai .fpa-cta{display:inline-flex;align-items:center;gap:.38rem;padding:.66rem .96rem;background:#e1bf88;color:#20131b;border:1px solid #edca94;border-radius:9px;text-decoration:none;font-weight:750;min-height:44px}
+#project-ai .fpa-proof{color:#f2d1a0;font-weight:750;text-underline-offset:3px;text-decoration:underline}
+#project-ai .fpa-chapters{display:flex;flex-wrap:wrap;align-items:baseline;gap:.52rem 1rem;padding-top:.78rem;margin-top:1.12rem;border-top:1px solid #634256}
+#project-ai .fpa-chapter{display:block;max-width:100%;min-width:0;color:#d6bbce;scroll-margin-top:95px;font-size:.86rem}
+#project-ai .fpa-chapter[open]{flex-basis:100%}
+#project-ai .fpa-chapter>summary{cursor:pointer;min-height:27px;text-decoration:underline;text-underline-offset:3px;color:#ddc1d4}
+#project-ai .fpa-chapter p,#project-ai .fpa-chapter ul{margin:.45rem 0;color:#ecd8e2;line-height:1.55}
+#project-ai .fpa-chapter a{color:#f2d1a0;overflow-wrap:anywhere}
+.fpa-rest-title{grid-column:1/-1;margin:.45rem 0 0;padding-left:2px}
+#fpa-demo{position:fixed;margin:auto;inset:0;width:min(92vw,540px);max-height:92dvh;padding:14px;border:1px solid #ba905e;border-radius:13px;background:#190f19;color:#f9efed;overflow:auto}
+#fpa-demo::backdrop{background:#08050bd9}
+#fpa-demo .fpa-demo-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#fpa-demo h2{font:750 clamp(.96rem,2.5vw,1.28rem)/1.18 var(--display,Manrope,sans-serif);margin:0}
+#fpa-demo button{font:700 .85rem var(--display,Manrope,sans-serif);background:#e1bf88;color:#1d1119;border:0;border-radius:7px;padding:.5rem .8rem;min-height:44px;cursor:pointer}
+#fpa-demo video{width:100%;height:auto;max-height:72dvh;background:#0b070d;border-radius:6px;object-fit:contain;display:block}
+#fpa-demo p{font-size:.8rem;color:#e4cedd;margin:.6rem 0 0}
+#project-ai a:focus-visible,#project-ai summary:focus-visible,#fpa-demo button:focus-visible,#fpa-demo video:focus-visible{outline:2px solid #f3d59f;outline-offset:3px}
+@media(max-width:820px){#project-ai.fpa-showcase{grid-template-columns:minmax(0,1fr)}#project-ai .fpa-art img{height:auto;min-height:0;max-height:305px}#project-ai .fpa-copy{padding:clamp(17px,4vw,25px)}}
 
 </style>
 <link rel="stylesheet" href="portfolio-refinement.css">
@@ -383,32 +391,19 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 <div class="filters reveal" role="group" aria-label="Project categories"><button type="button" class="filter" data-filter="all" aria-pressed="true" data-en="All projects" data-pt="Todos">All projects</button><button type="button" class="filter" data-filter="platform" aria-pressed="false" data-en="Data platforms" data-pt="Plataformas de dados">Data platforms</button><button type="button" class="filter" data-filter="finance" aria-pressed="false" data-en="Finance analytics" data-pt="Analytics financeiro">Finance analytics</button><button type="button" class="filter" data-filter="ai" aria-pressed="false" data-en="AI & automation" data-pt="IA e automação">AI & automation</button><button type="button" class="filter" data-filter="commercial" aria-pressed="false" data-en="Commercial strategy" data-pt="Estratégia comercial">Commercial strategy</button><span class="count" id="projectCount" aria-live="polite">08 / 08</span></div>
 <div class="project-accordions">
 <section class="project-accordion fpa-showcase" data-category="platform finance ai" id="project-ai" aria-labelledby="fpa-showcase-heading">
-<header class="fpa-section-head">
-  <div class="project-summary-copy">
-    <span class="fpa-eyebrow" data-en="Featured case · Databricks &amp; FP&amp;A" data-pt="Projeto em destaque · Databricks e FP&amp;A">Featured case · Databricks &amp; FP&amp;A</span>
-    <h3 class="fpa-feature-title" id="fpa-showcase-heading" style="display:block;font-size:clamp(1.2rem,3vw,2rem);line-height:1.17;margin:.35rem 0" data-en="FP&amp;A in Databricks: from finance data to CFO commentary" data-pt="FP&amp;A no Databricks: dos dados ao comentário para o CFO">FP&amp;A in Databricks: from finance data to CFO commentary</h3>
-    <span data-en="Live Databricks output, plus architecture and evidence-backed exploration" data-pt="Execução real no Databricks, com arquitetura e exploração baseada em evidências">Live Databricks output, plus architecture and evidence-backed exploration</span>
-  </div>
-</header>
-<div class="project-expanded">
-<div class="fpa-hero">
-  <figure class="fpa-video">
-    <video controls playsinline preload="none" width="768" height="960" poster="assets/fpa-cfo-poster.webp" aria-label="FP&amp;A in Databricks: Portuguese narration, English captions">
-      <source src="assets/fpa-cfo-demo-pt-en.mp4" type="video/mp4">
-      <a href="assets/fpa-cfo-demo-pt-en.mp4" data-en="Download the demo video" data-pt="Baixar o vídeo demonstrativo">Download the demo video</a>
-    </video>
-    <figcaption data-en="1:21 · Portuguese narration · English captions · Synthetic data" data-pt="1min21s · Narração em português · Legendas em inglês · Dados sintéticos">1:21 · Portuguese narration · English captions · Synthetic data</figcaption>
-  </figure>
-  <div class="fpa-result">
-    <div class="fpa-eyebrow" data-en="Verified execution · CFO commentary" data-pt="Execução verificada · Comentário para o CFO">Verified execution · CFO commentary</div>
-    <h3 data-en="A one-time ERP rollout drove 76% of July’s software overrun" data-pt="A implantação do ERP explica 76% do desvio de software em julho">A one-time ERP rollout drove 76% of July’s software overrun</h3>
-    <p data-en="The notebook reconciles actuals and budget, builds the variance bridge, and uses ai_query in Databricks to draft slide-ready text. Finance reviews the recommendation against the supporting evidence." data-pt="O notebook concilia realizado e orçamento, monta a bridge e usa a função ai_query no Databricks para gerar o comentário do slide. Finanças revisa a recomendação com base nas evidências.">The notebook reconciles actuals and budget, builds the variance bridge, and uses ai_query in Databricks to draft slide-ready text. Finance reviews the recommendation against the supporting evidence.</p>
-    <div class="fpa-metrics"><div><strong data-en="BRL 59.4k" data-pt="R$ 59,4 mil">BRL 59.4k</strong><span data-en="July variance above budget" data-pt="Desvio acima do orçamento em julho">July variance above budget</span></div><div><strong data-en="BRL 45k" data-pt="R$ 45 mil">BRL 45k</strong><span data-en="One-time ERP cost" data-pt="Custo pontual de ERP">One-time ERP cost</span></div></div>
-    <p data-en="In a second native run, removing one note left BRL 6k unexplained without changing the total variance." data-pt="Em outro teste no Databricks, retirar uma nota deixou R$ 6 mil sem causa comprovada, sem alterar o desvio total.">In a second native run, removing one note left BRL 6k unexplained without changing the total variance.</p>
-    <div class="case-resources"><a href="fpa-variance/#resultado-cfo" data-en="View CFO output and evidence ↗" data-pt="Ver comentário e evidências ↗">View CFO output and evidence ↗</a><a href="https://github.com/denisisikawa/orcamento-ia-databricks/blob/main/Comentario-Executivo.ipynb" data-en="Open the Databricks notebook ↗" data-pt="Abrir o notebook de Databricks ↗">Open the Databricks notebook ↗</a></div>
-  </div>
+<div class="fpa-art" aria-hidden="true">
+  <img src="assets/sculpted/lakehouse-960.webp" srcset="assets/sculpted/lakehouse-480.webp 480w, assets/sculpted/lakehouse-960.webp 960w" sizes="(max-width: 710px) calc(100vw - 36px), 500px" width="960" height="640" alt="" loading="lazy" decoding="async">
+  <span class="fpa-time" data-en="DEMO · 1:21" data-pt="DEMO · 1MIN21S">DEMO · 1:21</span>
 </div>
-<div class="fpa-chapters">
+<div class="fpa-copy">
+  <span class="fpa-eyebrow" data-en="Featured case · Databricks &amp; FP&amp;A" data-pt="Case em destaque · Databricks e FP&amp;A">Featured case · Databricks &amp; FP&amp;A</span>
+  <h3 id="fpa-showcase-heading" data-en="From month-end close to the CFO slide" data-pt="Do fechamento ao slide do CFO">From month-end close to the CFO slide</h3>
+  <p class="fpa-deck" data-en="The one-time ERP rollout explains 76% of July’s software variance. See how the notebook turns that evidence into executive commentary." data-pt="A implantação pontual do ERP explica 76% do desvio de software em julho. Veja como o notebook transforma essa evidência em um comentário executivo.">The one-time ERP rollout explains 76% of July’s software variance. See how the notebook turns that evidence into executive commentary.</p>
+  <div class="fpa-actions">
+    <a id="fpa-open-demo" class="fpa-cta" href="assets/fpa-cfo-demo-pt-en.mp4"><span aria-hidden="true">▷</span> <span data-en="Watch the demo" data-pt="Assistir à demo">Watch the demo</span></a>
+    <a class="fpa-proof" href="fpa-variance/#resultado-cfo"><span data-en="View case and evidence ↗" data-pt="Ver case e evidências ↗">View case and evidence ↗</span></a>
+  </div>
+  <div class="fpa-chapters">
   <details class="fpa-chapter" id="project-lakehouse">
     <summary data-en="Architecture and controls" data-pt="Arquitetura e controles">Architecture and controls</summary>
     <p data-en="How the financial data becomes trustworthy: typed transaction contracts, reconciliation, exception handling and versioned rules. The SQLite acceptance backend was tested locally; Spark/Delta is a reference adapter, and the Genie Code workspace rollout is not yet verified." data-pt="Como tornar a base financeira confiável: contrato de dados transacionais, conciliação, tratamento de rejeições e regras versionadas. O backend de aceitação em SQLite foi testado localmente. Spark/Delta é um adaptador de referência; o uso do Genie Code em workspace ainda não foi validado.">How the financial data becomes trustworthy: typed transaction contracts, reconciliation, exception handling and versioned rules. The SQLite acceptance backend was tested locally; Spark/Delta is a reference adapter, and the Genie Code workspace rollout is not yet verified.</p>
@@ -422,6 +417,15 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 </div>
 </div>
 </section>
+<p class="fpa-rest-title" data-en="More from the portfolio" data-pt="Mais do portfólio">More from the portfolio</p>
+<dialog id="fpa-demo" aria-labelledby="fpa-demo-title">
+  <div class="fpa-demo-bar"><h2 id="fpa-demo-title" data-en="From close to the CFO slide" data-pt="Do fechamento ao slide do CFO">From close to the CFO slide</h2><form method="dialog"><button type="submit" autofocus data-en="Close" data-pt="Fechar">Close</button></form></div>
+  <video controls playsinline preload="none" width="768" height="960" poster="assets/fpa-cfo-poster.webp" aria-describedby="fpa-demo-caption">
+    <source src="assets/fpa-cfo-demo-pt-en.mp4" type="video/mp4">
+    <a href="assets/fpa-cfo-demo-pt-en.mp4" data-en="Download the video" data-pt="Baixar o vídeo">Download the video</a>
+  </video>
+  <p id="fpa-demo-caption" data-en="1:21 · Portuguese narration · English captions · Synthetic data" data-pt="1min21s · Narração em português · Legendas em inglês · Dados sintéticos">1:21 · Portuguese narration · English captions · Synthetic data</p>
+</dialog>
 <details class="project-accordion" data-category="commercial finance" id="project-franchise-expansion">
 <summary><span class="project-cover-frame project-cover-v2 project-cover-sculpted"><span class="cover-layout"><span class="cover-copy"><span class="cover-kicker" data-en="Commercial strategy" data-pt="Estratégia comercial">Commercial strategy</span><strong class="cover-title">Franchise Expansion Intelligence</strong><span class="cover-footer"><span class="cover-index">01</span><span>GEO · KANBAN · MRR</span></span></span><span class="cover-visual" aria-hidden="true"><img src="assets/sculpted/franchise-960.webp" srcset="assets/sculpted/franchise-480.webp 480w, assets/sculpted/franchise-960.webp 960w" sizes="(max-width: 730px) calc(100vw - 60px), 600px" width="960" height="640" alt="" loading="lazy" decoding="async"></span></span></span><span class="project-summary-copy project-facts"><span class="project-fact"><span class="fact-label" data-en="Problem" data-pt="Problema">Problem</span><span class="fact-value" data-en="Where should a software franchise expand?" data-pt="Onde expandir uma franquia de software?">Where should a software franchise expand?</span></span><span class="project-fact"><span class="fact-label" data-en="Deliverable" data-pt="Entrega">Deliverable</span><span class="fact-value" data-en="Territory map, partner funnel and sales capacity scenarios." data-pt="Mapa territorial, funil de parceiros e cenários de capacidade comercial.">Territory map, partner funnel and sales capacity scenarios.</span></span><span class="project-fact"><span class="fact-label"><span data-en="Stage" data-pt="Estágio">Stage</span></span><span class="project-stages"><span class="stage-item"><span class="evidence-label evidence-implemented" data-en="Implemented" data-pt="Implementado">Implemented</span><span data-en="Interactive sandbox v0.2" data-pt="Sandbox interativo v0.2">Interactive sandbox v0.2</span></span><span class="stage-item"><span class="evidence-label evidence-planned" data-en="Planned" data-pt="Planejado">Planned</span><span data-en="Network governance and transfer ROI" data-pt="Governança da rede e ROI de transferência">Network governance and transfer ROI</span></span></span></span></span><span class="project-summary-action"><span class="project-action-more" data-en="Open details" data-pt="Abrir detalhes">Open details</span><span class="project-action-less" data-en="Close details" data-pt="Fechar detalhes">Close details</span><span class="project-summary-mark" aria-hidden="true"></span></span></summary>
 <div class="project-expanded"><section class="case-content" aria-labelledby="franchise-title"><h3 id="franchise-title">Franchise Expansion Intelligence — <span data-en="Territory Analytics &amp; Partner Acquisition" data-pt="Inteligência territorial e aquisição de parceiros">Territory Analytics &amp; Partner Acquisition</span></h3>
@@ -716,7 +720,7 @@ a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}a:focus-
 document.documentElement.classList.add("js");
 let lang=(navigator.language||"en").toLowerCase().startsWith("pt")?"pt":"en";
 try{const saved=localStorage.getItem("denis-lang");if(saved==="pt"||saved==="en")lang=saved}catch(e){}
-function setLang(next){lang=next;document.documentElement.lang=lang==="pt"?"pt-BR":"en";document.querySelectorAll("[data-en][data-pt]").forEach(function(el){el.textContent=el.getAttribute("data-"+lang)});document.querySelectorAll("[data-lang]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.lang===lang))});document.title=lang==="pt"?"Denis Isikawa | Ciência de Negócios com Dados e IA":"Denis Isikawa | Business Science with Data & AI";if(typeof renderMonthlyClose==="function")renderMonthlyClose(lang);updateMenuLabel();try{localStorage.setItem("denis-lang",lang)}catch(e){}}
+function setLang(next){lang=next;document.documentElement.lang=lang==="pt"?"pt-BR":"en";document.querySelectorAll("[data-en][data-pt]").forEach(function(el){el.textContent=el.getAttribute("data-"+lang)});document.querySelectorAll("[data-lang]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.lang===lang))});document.title=lang==="pt"?"Denis Isikawa | Ciência de Negócios com Dados e IA":"Denis Isikawa | Business Science with Data & AI";document.querySelectorAll('#project-ai a[href^="fpa-variance/"]').forEach(function(a){const u=a.getAttribute("href");const i=u.indexOf("#");if(i>=0)a.setAttribute("href","fpa-variance/?lang="+lang+u.slice(i));});if(typeof renderMonthlyClose==="function")renderMonthlyClose(lang);updateMenuLabel();try{localStorage.setItem("denis-lang",lang)}catch(e){}}
 document.querySelectorAll("[data-lang]").forEach(function(b){b.addEventListener("click",function(){setLang(b.dataset.lang)})});
 const menu=document.getElementById("menu"),mobile=document.getElementById("mobile");
 function updateMenuLabel(){
@@ -749,6 +753,20 @@ function revealLinkedProject(){
  if(project.hidden)document.querySelector('[data-filter="all"]').click();
  for(let details=target.closest("details");details;details=details.parentElement.closest("details"))details.open=true;
  requestAnimationFrame(function(){target.scrollIntoView({block:"start"})});
+}
+const fpaDemo=document.getElementById("fpa-demo");
+const fpaTrigger=document.getElementById("fpa-open-demo");
+if(fpaDemo&&fpaTrigger&&typeof fpaDemo.showModal==="function"){
+ const video=fpaDemo.querySelector("video");
+ fpaTrigger.setAttribute("aria-haspopup","dialog");
+ fpaTrigger.setAttribute("aria-controls","fpa-demo");
+ fpaTrigger.addEventListener("click",function(e){
+  if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();
+  fpaDemo.showModal();
+  video.play().catch(function(){});
+ });
+ fpaDemo.addEventListener("close",function(){video.pause();fpaTrigger.focus()});
 }
 window.addEventListener("hashchange",revealLinkedProject);
 revealLinkedProject();
