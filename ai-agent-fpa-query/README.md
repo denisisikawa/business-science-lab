@@ -43,6 +43,10 @@ It is a local audit pattern, not a tamper-proof centralized audit service.
 
 A portfolio demonstration of how AI agents can enable self-service analytics for finance teams.
 
+## Governed context: Unity Ontology pilot
+
+[Cloud OPEX variance pilot](ontology-pilot/README.md) separates a calculated metric from the business rules and approved evidence an agent needs to explain it. The synthetic local demo and SQL generator do not change the Genie Space adapter or deploy to a workspace.
+
 ## Problem
 
 FP&A analysts often spend time waiting for data teams to answer cost and spend questions. This slows decision-making and increases ad hoc reporting workload.

@@ -98,6 +98,10 @@ not a deployed Genie integration: **workspace use has not been verified**. No
 global installation or workspace registration is performed by this repository.
 Genie Spaces for analytical questions are a separate capability.
 
+## Governed interpretation after the Gold layer
+
+The [Unity Ontology pilot](../ai-agent-fpa-query/ontology-pilot/README.md) shows how a metric view, finance-owned definitions and approved evidence can explain a synthetic close variance without changing the pipeline or the forecast. The Page governs interpretation; Genie Code Skills guide implementation and maintenance. This is a standalone sandbox example, not a deployed adapter for this pipeline.
+
 ## Verified local acceptance path
 
 The dependency-free reference backend is SQLite, used to exercise ingestion
