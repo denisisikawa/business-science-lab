@@ -88,3 +88,6 @@ Databricks SQL from the same fixture, not a separate hand-copied dataset.
 References: [Unity Ontology announcement](https://www.databricks.com/blog/introducing-unity-ontology-open-governed-context-layer-enterprise-ai),
 [Unity Ontology documentation](https://docs.databricks.com/aws/en/unity-ontology),
 [Ontology Manager](https://docs.databricks.com/aws/en/unity-ontology/ontology-manager).
+
+
+[Parte 2: rascunho bilíngue e validação / Bilingual publication draft and validation](part-2-publication-draft.md)
