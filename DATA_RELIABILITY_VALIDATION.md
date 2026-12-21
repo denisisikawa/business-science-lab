@@ -4,6 +4,41 @@ All financial inputs and results below are synthetic. No live Databricks workspa
 JDBC source or Genie space was used. This is evidence for the documented demo
 scope, not a production certification or employer result.
 
+## Published FP&A snapshot checks — 2026-12-21
+
+`scripts/check_fpa_variance_evidence.py` checks the two synthetic JSON scenarios
+embedded in `docs/fpa-variance/index.html`. The reviewed reference is copied from
+`denisisikawa/orcamento-ia-databricks`, commit
+`bec5160083af0833b732df63859c71534833d73b`, `results/part-one.json`.
+The copied object was compared with that immutable source before publication.
+Tests run offline and do not refresh the reference from the page under test.
+
+The contract checks exact integer cents, fixed financial scope, unique evidence,
+line/subtotal/variance reconciliation, missing-note coverage, the immutable source
+link and agreement with the reference. Independent financial expectations require
+BRL 105,400 actual, BRL 46,000 budget and BRL 59,400 variance; missing a note leaves
+BRL 6,000 unexplained without changing actual or budget. Item order is immaterial.
+The Portfolio Site Check now runs the validator and its negative tests.
+
+Focused local verification: 13 tests and 11 subtests passed. Cases include a
+one-cent variance, compensating subtotal errors, missing evidence treated as zero,
+duplicate evidence IDs, non-integer money, duplicate/nonfinite JSON, a mutable
+source link and a silent one-time-to-recurring reclassification. Even changing
+actual and budget together in both reference and page fails the independent
+financial baseline. Normal item reordering is accepted.
+
+Full local regression: 161 tests and 61 subtests passed, one optional Spark test
+skipped. The focused tests above are included in that total. Portfolio HTML
+passed with seven closed cards, one featured case, 410 translated elements,
+13 anchors and 32 local resources. No browser interaction was rerun.
+
+This checks the local illustrative selector's snapshot, not the separate recorded
+native CFO model output. It does not validate prose, translation, video, browser
+interaction, source completeness, AI responses, Databricks execution or effective
+permissions. CI failure is not an atomic publication barrier: Pages has its own
+workflow. No financial formulas, UI layout or existing model outputs changed.
+See `docs/fpa-variance/README.md` for reproduction, limits and a short glossary.
+
 ## dbt monthly cost-center validity — 2026-12-17
 
 An independent synthetic seed now declares permitted monthly intervals separately
