@@ -110,6 +110,7 @@ jobs:
       - name: Execute Delta medallion integration
         env:
           RUN_DELTA_TESTS: '1'
+          DELTA_EVIDENCE_PATH: reliability-reports/delta-quality.json
         run: |
           mkdir -p reliability-reports
           python -m pytest tests/test_pipeline_delta.py -ra --junitxml=reliability-reports/delta.xml
@@ -118,6 +119,8 @@ jobs:
         run: |
           python - <<'PY'
           import os
+          import json
+          from pathlib import Path
           from xml.etree import ElementTree as ET
           root = ET.parse("reliability-reports/delta.xml").getroot()
           cases = list(root.iter("testcase"))
@@ -126,12 +129,37 @@ jobs:
               out.write(f"## OSS Delta integration\n\n{len(cases)} tests; {failed} failed, errored or skipped.\n\nLocal Delta transaction logs and MERGE only; no hosted Databricks claims.\n")
           if not cases or failed:
               raise SystemExit("Delta integration did not execute successfully")
+          evidence = json.loads(Path("reliability-reports/delta-quality.json").read_text())
+          report = evidence["approved_release"]
+          blocked = evidence["blocked_release"]
+          if not report["release_decision"]["approved"] or blocked["approved"] or not evidence["unchanged_table_versions_after_block"]:
+              raise SystemExit("Missing evidence of accepted and blocked releases")
+          rows = [
+              ("Bronze input rows", report["input_rows"]),
+              ("Accepted current facts", report["accepted_rows"]),
+              ("Rejected rows", report["rejected_rows"]),
+              ("Unknown BRL amount rows", report["unknown_amount_rows"]),
+              ("Known Bronze amount (BRL cents)", report["known_input_cents"]),
+              ("Known accepted amount (BRL cents)", report["accepted_cents"]),
+              ("Known rejected amount (BRL cents)", report["rejected_cents"]),
+              ("Known discarded amount (BRL cents)", report["duplicate_or_superseded_cents"]),
+              ("Published Gold amount (BRL cents)", evidence["gold_total_cents"]),
+              ("Published Gold transaction count", evidence["gold_transaction_count"]),
+              ("Blocked release reasons", ", ".join(blocked["reasons"])),
+              ("Table versions unchanged after block", evidence["unchanged_table_versions_after_block"]),
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("\n### Observed financial evidence (synthetic)\n\n| Metric | Value |\n| --- | --- |\n")
+              for label, value in rows:
+                  out.write(f"| {label} | {value} |\n")
           PY
       - name: Retain Delta integration evidence
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
           name: data-reliability-delta-junit
-          path: reliability-reports/delta.xml
+          path: |
+            reliability-reports/delta.xml
+            reliability-reports/delta-quality.json
           if-no-files-found: warn
           retention-days: 14
