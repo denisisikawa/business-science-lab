@@ -33,7 +33,7 @@ jobs:
       - name: Validate financial contract and Spark parity
         run: |
           mkdir -p reliability-reports
-          python -m pytest tests/test_pipeline_contract.py tests/test_pipeline_spark.py tests/test_financial_schema_contract.py -ra --junitxml=reliability-reports/financial-contract.xml
+          python -m pytest tests/test_pipeline_contract.py tests/test_pipeline_spark.py tests/test_financial_schema_contract.py tests/test_financial_release_policy.py -ra --junitxml=reliability-reports/financial-contract.xml
         env:
           RUN_SPARK_TESTS: '1'
       - name: Validate engineering blueprint and negative cases
