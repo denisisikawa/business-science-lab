@@ -182,6 +182,23 @@ python -m pip install -r databricks-pipeline-template/requirements-delta.txt
 RUN_DELTA_TESTS=1 python -m pytest tests/test_pipeline_delta.py -ra
 ```
 
+### Operational release policy
+
+Use `release_delta_snapshot` for a controlled Gold release, not the low-level
+adapters directly. Pass an explicit `ReleasePolicy` with snapshot age in seconds,
+minimum accepted rows, maximum rejection basis points (100 = 1%) and maximum
+unknown amount rows. No universal business SLA is assumed. A rejected policy
+raises `ReleaseBlocked` with structured decision evidence before writing Silver,
+quarantine or Gold. Invalid or unreconciled reports fail closed.
+The Delta integration verifies a stale snapshot leaves existing table versions
+unchanged and a permitted snapshot retains correct Gold values.
+
+Freshness measures the caller-provided UTC extraction completion timestamp, not
+transaction age. It is not automatically attested and the caller must bind it
+to the immutable Bronze snapshot and serialize writers; concurrent publication,
+external scheduler enforcement, notifications and cross-table atomicity remain
+out of scope. Low-level adapter functions do not require a release policy.
+
 Compatibility reference: [Delta Lake release matrix](https://docs.delta.io/releases/).
 
 References: [Delta idempotent writes](https://docs.delta.io/delta-batch/) and
