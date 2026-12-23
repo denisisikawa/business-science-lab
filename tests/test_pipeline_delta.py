@@ -1,6 +1,7 @@
 """Actual OSS Delta log and MERGE integration, with synthetic local snapshots."""
 import os
 from decimal import Decimal
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import sys
 
@@ -17,6 +18,7 @@ def test_delta_medallion_replay_revision_quarantine_and_gold(tmp_path):
     from pyspark.sql import SparkSession
     sys.path.insert(0, str(HERE))
     import cost_pipeline_bronze_silver_gold as pipeline
+    from release_policy import ReleasePolicy, ReleaseBlocked
 
     builder = (SparkSession.builder.master("local[2]").appName("delta-reliability")
                .config("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
@@ -66,8 +68,19 @@ def test_delta_medallion_replay_revision_quarantine_and_gold(tmp_path):
         assert published() == expected
         assert spark.read.format("delta").load(quarantine + "_superseded").count() == 2
         # Same complete Bronze snapshot -> no double-counted facts or Gold totals.
-        pipeline.load_silver_cost(spark, bronze, silver, quarantine)
-        pipeline.build_gold_aggregates(spark, silver, gold)
+        now = datetime(2025, 3, 1, tzinfo=timezone.utc)
+        policy = ReleasePolicy(3600, 1, 2000, 1)
+        def versions():
+            return [DeltaTable.forPath(spark, path).history(1).first().version
+                    for path in (silver, quarantine, gold)]
+        before = versions()
+        with pytest.raises(ReleaseBlocked, match="stale_snapshot"):
+            pipeline.release_delta_snapshot(spark, bronze, silver, quarantine, gold,
+                policy=policy, extraction_completed_at=now-timedelta(hours=2), evaluated_at=now)
+        assert versions() == before and published() == expected
+        _, release = pipeline.release_delta_snapshot(spark, bronze, silver, quarantine, gold,
+            policy=policy, extraction_completed_at=now-timedelta(minutes=10), evaluated_at=now)
+        assert release["release_decision"]["approved"]
         assert published() == expected
 
         # Gold publication must fail on a corrupted duplicate Silver key.
