@@ -147,8 +147,8 @@ have access to the adjacent pipeline_contract.py file.
   Gold are full snapshots. Delta writes across tables are not one atomic commit;
   a failed run must be retried before publishing its outputs to consumers.
 - Cloud scale, scheduling, authentication, access policy and performance are not
-  validated by local SQLite tests. No Databricks workspace/Delta execution is
-  claimed. The opt-in Spark transformation test is separate from Delta writes.
+  validated by local SQLite tests. No hosted Databricks workspace execution is claimed. Local open-source Delta
+  integration runs separately from the Spark transformation test.
 
 With Java 17 and the optional requirements installed:
 `RUN_SPARK_TESTS=1 python -m pytest tests/test_pipeline_spark.py` (set the environment
@@ -164,7 +164,25 @@ validates declared engineering policy against unsafe plans. The Spark report exp
 known BRL cents by disposition and counts unknown amounts separately. Required tests
 cannot silently skip. Each run publishes a test summary and retains JUnit evidence
 for 14 days. The job uses the last verified direct dependency versions and a timeout.
-It is not evidence of live Delta writes, cloud availability, or production SLAs.
+A separate OSS Delta integration job exercises local transaction-log writes,
+MERGE, replay, revision, quarantine, and Silver/Gold publication gates. This does
+not prove cloud availability, JDBC extraction, concurrent writers, or production SLAs.
+
+The [versioned v1 financial contract](standards/financial-cost-contract.v1.json)
+records required fields, grain, money type, and compatibility policy. Missing or
+ambiguous headers and non-string Spark contract inputs fail before transformation;
+JDBC extraction explicitly casts the source fields to strings. A persisted Silver
+key with conflicting Bronze history blocks release; the previous Gold remains
+unchanged if the caller stops on the error. Corrections require explicit review.
+
+To reproduce local Delta integration (Java 17, Maven dependency access):
+
+```bash
+python -m pip install -r databricks-pipeline-template/requirements-delta.txt
+RUN_DELTA_TESTS=1 python -m pytest tests/test_pipeline_delta.py -ra
+```
+
+Compatibility reference: [Delta Lake release matrix](https://docs.delta.io/releases/).
 
 References: [Delta idempotent writes](https://docs.delta.io/delta-batch/) and
 [MERGE semantics](https://docs.delta.io/delta-update/).
