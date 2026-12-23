@@ -1,0 +1,50 @@
+{
+  "contract_id": "finance.cost.transaction",
+  "version": "1.0.0",
+  "input": {
+    "required_fields": [
+      "source_system",
+      "transaction_id",
+      "updated_at",
+      "month",
+      "cost_center",
+      "category",
+      "vendor",
+      "currency",
+      "amount"
+    ],
+    "field_type": "string",
+    "additional_fields": "allowed; required fields retain exact names; duplicate case-insensitive names rejected at file/frame boundary"
+  },
+  "silver": {
+    "key": [
+      "source_system",
+      "transaction_id"
+    ],
+    "currency": "BRL",
+    "amount_type": "decimal(18,2)",
+    "categories": [
+      "CLOUD",
+      "CONSULTING",
+      "HARDWARE",
+      "SOFTWARE"
+    ],
+    "version_field": "updated_at",
+    "version_order": "UTC newest wins; conflicting versions quarantine; persisted-key conflict blocks release"
+  },
+  "gold": {
+    "grain": [
+      "month",
+      "cost_center",
+      "category"
+    ],
+    "measures": [
+      "total_amount",
+      "transaction_count"
+    ]
+  },
+  "compatibility": {
+    "breaking_changes": "new major version and explicit migration; do not overwrite v1 semantics",
+    "minor_changes": "additive metadata only; existing field meaning preserved"
+  }
+}

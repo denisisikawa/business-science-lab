@@ -33,7 +33,7 @@ jobs:
       - name: Validate financial contract and Spark parity
         run: |
           mkdir -p reliability-reports
-          python -m pytest tests/test_pipeline_contract.py tests/test_pipeline_spark.py -ra --junitxml=reliability-reports/financial-contract.xml
+          python -m pytest tests/test_pipeline_contract.py tests/test_pipeline_spark.py tests/test_financial_schema_contract.py -ra --junitxml=reliability-reports/financial-contract.xml
         env:
           RUN_SPARK_TESTS: '1'
       - name: Validate engineering blueprint and negative cases
@@ -72,7 +72,7 @@ jobs:
               if name == "financial-contract.xml":
                   spark = [case for case in root.iter("testcase") if "test_pipeline_spark" in case.get("classname", "")]
                   incomplete |= not spark
-          lines.extend(["", "Scope: synthetic inputs, SQLite acceptance, local PySpark transformations and declared engineering design. Not a live Databricks/Delta deployment."])
+          lines.extend(["", "Scope: synthetic inputs, SQLite acceptance, local PySpark transformations and declared engineering design. Not a live Databricks deployment; Delta integration runs in its own job."])
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
               output.write("\n".join(lines) + "\n")
           if incomplete:
@@ -84,5 +84,54 @@ jobs:
         with:
           name: data-reliability-junit
           path: reliability-reports/*.xml
+          if-no-files-found: warn
+          retention-days: 14
+  delta-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            databricks-pipeline-template/requirements-spark.txt
+            databricks-pipeline-template/requirements-delta.txt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install OSS Delta and Spark
+        run: |
+          python -m pip install -r databricks-pipeline-template/requirements-delta.txt
+          python -m pip check
+          python -m pip freeze
+      - name: Execute Delta medallion integration
+        env:
+          RUN_DELTA_TESTS: '1'
+        run: |
+          mkdir -p reliability-reports
+          python -m pytest tests/test_pipeline_delta.py -ra --junitxml=reliability-reports/delta.xml
+      - name: Verify Delta test executed and record results
+        if: ${{ !cancelled() }}
+        run: |
+          python - <<'PY'
+          import os
+          from xml.etree import ElementTree as ET
+          root = ET.parse("reliability-reports/delta.xml").getroot()
+          cases = list(root.iter("testcase"))
+          failed = sum(any(case.find(tag) is not None for tag in ("failure", "error", "skipped")) for case in cases)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write(f"## OSS Delta integration\n\n{len(cases)} tests; {failed} failed, errored or skipped.\n\nLocal Delta transaction logs and MERGE only; no hosted Databricks claims.\n")
+          if not cases or failed:
+              raise SystemExit("Delta integration did not execute successfully")
+          PY
+      - name: Retain Delta integration evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: data-reliability-delta-junit
+          path: reliability-reports/delta.xml
           if-no-files-found: warn
           retention-days: 14

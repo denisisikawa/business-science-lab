@@ -51,6 +51,9 @@ def test_spark_typed_contract_matches_reference():
         assert discarded.count() == report['duplicate_or_superseded_rows']
         with pytest.raises(ValueError, match='Missing source fields'):
             module.transform_spark(spark, spark.createDataFrame(rows).drop('currency'))
+        from pyspark.sql import functions as F
+        with pytest.raises(ValueError, match="must be strings"):
+            module.transform_spark(spark, spark.createDataFrame(rows).withColumn("amount", F.lit(1)))
         empty = spark.createDataFrame([], spark.createDataFrame(rows).schema)
         _, _, _, empty_report = module.transform_spark(spark, empty)
         assert all(value == 0 for value in empty_report.values())

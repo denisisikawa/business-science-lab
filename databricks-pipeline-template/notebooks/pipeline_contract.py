@@ -10,6 +10,7 @@ from collections import defaultdict
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
+CONTRACT_VERSION = '1.0.0'
 FIELDS = ('source_system', 'transaction_id', 'updated_at', 'month', 'cost_center',
           'category', 'vendor', 'currency', 'amount')
 CATEGORIES = {'SOFTWARE', 'HARDWARE', 'CLOUD', 'CONSULTING'}
