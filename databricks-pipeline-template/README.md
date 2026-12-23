@@ -163,7 +163,10 @@ checks Spark against the reference per transaction and monetary disposition; and
 validates declared engineering policy against unsafe plans. The Spark report exposes
 known BRL cents by disposition and counts unknown amounts separately. Required tests
 cannot silently skip. Each run publishes a test summary and retains JUnit evidence
-for 14 days. The job uses the last verified direct dependency versions and a timeout.
+for 14 days. The Delta job also exports aggregate synthetic financial evidence
+(`delta-quality.json`, schema 1.0.0) and renders the actual reconciliation, Gold
+publication and blocked-release reason in the Actions summary; no source rows or
+transaction IDs are exported. The job uses the last verified direct dependency versions and a timeout.
 A separate OSS Delta integration job exercises local transaction-log writes,
 MERGE, replay, revision, quarantine, and Silver/Gold publication gates. This does
 not prove cloud availability, JDBC extraction, concurrent writers, or production SLAs.
