@@ -75,3 +75,51 @@ def test_cross_batch_conflict_rolls_back_all_records(tmp_path):
     with sqlite3.connect(db) as c:
         assert c.execute('SELECT count(*) FROM silver').fetchone()[0] == 1
         assert c.execute("SELECT count(*) FROM bronze WHERE batch_id='bad'").fetchone()[0] == 0
+
+def test_signed_zero_is_same_financial_version():
+    result = contract.transform_records([row(amount='-0.00'), row(amount='+0')])
+    assert result['report']['accepted_rows'] == 1
+    assert result['report']['duplicates_rows'] == 1
+    assert result['accepted'][0]['row']['amount'] == '0.00'
+
+
+def test_microsecond_order_is_exact_even_far_from_epoch():
+    records = [row(updated_at='2400-01-01T00:00:00.000001Z', amount='5'),
+               row(updated_at='2400-01-01T00:00:00.000002Z', amount='7')]
+    for ordered in (records, records[::-1]):
+        result = contract.transform_records(ordered)
+        assert result['report']['accepted_cents'] == 700
+        assert result['report']['superseded_cents'] == 500
+
+
+@pytest.mark.parametrize('stamp', ['0001-01-01T00:00:00+01:00', '9999-12-31T23:59:59-01:00'])
+def test_out_of_range_utc_timestamp_is_quarantined(stamp):
+    result = contract.transform_records([row(updated_at=stamp)])
+    assert result['rejected'][0]['reasons'] == ['invalid_updated_at']
+    assert result['report']['rejected_cents'] == 10000
+
+
+def test_every_input_row_has_exactly_one_disposition():
+    records = [row(), row(), row(updated_at='2025-01-01T00:00:00Z', amount='20'),
+               row(transaction_id='bad', category='invalid', amount='-2'),
+               row(transaction_id='unknown', currency='USD'),
+               row(transaction_id='missing', amount=None),
+               row(transaction_id='conflict'), row(transaction_id='conflict', amount='3')]
+    result = contract.transform_records(records)
+    dispositions = [entry for key in ('accepted', 'rejected', 'duplicates', 'superseded')
+                    for entry in result[key]]
+    assert sorted(e['source_row'] for e in dispositions) == list(range(1, len(records) + 1))
+    for e in dispositions:
+        assert e['raw'] == records[e['source_row'] - 1]
+    report = result['report']
+    assert report['unknown_amount_rows'] == 2
+    assert report['known_input_cents'] == 32100
+    assert report['rejected_cents'] == 10100
+
+
+def test_empty_batch_has_zero_amount_and_replays(tmp_path):
+    db = tmp_path / 'empty.db'
+    first = contract.run_local_batch(db, [], 'empty')
+    assert first['input_rows'] == first['known_input_cents'] == 0
+    assert first['unknown_amount_rows'] == 0
+    assert contract.run_local_batch(db, [], 'empty') == {**first, 'replayed': True}
