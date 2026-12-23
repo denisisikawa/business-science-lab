@@ -13,6 +13,15 @@ if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 from pipeline_contract import FIELDS, normalize, run_local_batch
 
+
+def require_source_fields(columns):
+    """Fail closed on missing fields or ambiguous names before any write."""
+    if len(columns) != len({column.casefold() for column in columns}):
+        raise ValueError("Ambiguous source field names")
+    missing = set(FIELDS) - set(columns)
+    if missing:
+        raise ValueError("Missing source fields: " + ", ".join(sorted(missing)))
+
 def ingest_bronze(spark, source_table, target_path, *, jdbc_options, batch_id,
                   transaction_app_id, transaction_version):
     """An immutable source batch must reuse app ID and version on retry."""
@@ -20,11 +29,17 @@ def ingest_bronze(spark, source_table, target_path, *, jdbc_options, batch_id,
         raise ValueError("Batch ID, stable app ID and nonnegative transaction version required")
     if not {"url", "driver"}.issubset(jdbc_options):
         raise ValueError("Explicit JDBC url and driver are required; inject credentials privately")
-    from pyspark.sql import functions as F
     raw = spark.read.format("jdbc").options(**jdbc_options).option("dbtable", source_table).load()
-    missing = set(FIELDS) - set(raw.columns)
-    if missing:
-        raise ValueError("Missing source fields: " + ", ".join(sorted(missing)))
+    return append_bronze(raw, source_table, target_path, batch_id=batch_id,
+                         transaction_app_id=transaction_app_id, transaction_version=transaction_version)
+
+
+def append_bronze(raw, source_table, target_path, *, batch_id, transaction_app_id, transaction_version):
+    """Write a source snapshot using Delta's idempotent transaction options."""
+    if not batch_id or not transaction_app_id or transaction_version < 0:
+        raise ValueError("Batch ID, stable app ID and nonnegative transaction version required")
+    from pyspark.sql import functions as F
+    require_source_fields(raw.columns)
     bronze = raw.select(*(F.col(c).cast("string").alias(c) for c in FIELDS))
     bronze = (bronze.withColumn("_batch_id", F.lit(batch_id))
               .withColumn("_source_table", F.lit(source_table))
@@ -38,9 +53,11 @@ def ingest_bronze(spark, source_table, target_path, *, jdbc_options, batch_id,
 def transform_spark(spark, raw):
     """Use the exact same row contract as local acceptance tests, then Spark windows."""
     from pyspark.sql import functions as F, types as T, Window
-    missing = set(FIELDS) - set(raw.columns)
-    if missing:
-        raise ValueError("Missing source fields: " + ", ".join(sorted(missing)))
+    require_source_fields(raw.columns)
+    invalid_types = [field.name for field in raw.schema.fields
+                     if field.name in FIELDS and not isinstance(field.dataType, T.StringType)]
+    if invalid_types:
+        raise ValueError("Contract input fields must be strings: " + ", ".join(sorted(invalid_types)))
     spark.conf.set("spark.sql.session.timeZone", "UTC")
     # Decimal overflow must fail instead of silently becoming NULL.
     spark.conf.set("spark.sql.ansi.enabled", "true")
@@ -108,16 +125,26 @@ def load_silver_cost(spark, bronze_path, silver_path, quarantine_path):
     from pyspark.sql import functions as F
     accepted, rejected, discarded, report = transform_spark(
         spark, spark.read.format("delta").load(bronze_path))
-    # Full Bronze snapshot -> full quarantine snapshot, preserving the raw source row.
-    rejected.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(quarantine_path)
-    discarded.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(quarantine_path + "_superseded")
+    table = None
+    join = "t.source_system = s.source_system AND t.transaction_id = s.transaction_id"
     if DeltaTable.isDeltaTable(spark, silver_path):
         table = DeltaTable.forPath(spark, silver_path)
-        join = "t.source_system = s.source_system AND t.transaction_id = s.transaction_id"
-        collisions = table.toDF().alias("t").join(accepted.alias("s"), F.expr(join)).where(
+        current = table.toDF()
+        # Full Bronze history can quarantine a previously accepted key; do not
+        # silently carry the old Silver fact into a new Gold publication.
+        conflicts = (rejected.where(F.array_contains("_reasons", "conflicting_version"))
+                     .select(F.col("_source_system").alias("source_system"),
+                             F.col("_transaction_id").alias("transaction_id")).distinct())
+        if current.join(conflicts, ["source_system", "transaction_id"], "inner").limit(1).count():
+            raise ValueError("Conflicting Bronze history against persisted Silver; publication blocked")
+        collisions = current.alias("t").join(accepted.alias("s"), F.expr(join)).where(
             "t.updated_at = s.updated_at AND t.row_hash <> s.row_hash")
         if collisions.limit(1).count():
             raise ValueError("Conflicting version against persisted Silver")
+    # Full snapshots, written only after checking persisted fact conflicts.
+    rejected.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(quarantine_path)
+    discarded.write.format("delta").mode("overwrite").option("overwriteSchema", "true").save(quarantine_path + "_superseded")
+    if table is not None:
         (table.alias("t").merge(accepted.alias("s"), join)
          .whenMatchedUpdateAll(condition="s.updated_at > t.updated_at")
          .whenNotMatchedInsertAll().execute())
@@ -127,11 +154,24 @@ def load_silver_cost(spark, bronze_path, silver_path, quarantine_path):
 
 def build_gold_aggregates(spark, silver_path, gold_path):
     from pyspark.sql import functions as F
+    spark.conf.set("spark.sql.ansi.enabled", "true")
     silver = spark.read.format("delta").load(silver_path)
+    required = ("source_system", "transaction_id", "month", "cost_center", "category", "currency", "amount")
+    from pyspark.sql import types as T
+    if not set(required).issubset(silver.columns):
+        raise ValueError("Silver schema missing required Gold fields")
+    if silver.schema["amount"].dataType != T.DecimalType(18, 2):
+        raise ValueError("Silver amount must be Decimal(18,2)")
+    if silver.where(F.col("currency") != "BRL").limit(1).count() or silver.dropna(subset=list(required)).count() != silver.count():
+        raise ValueError("Silver contains null required fields or unsupported currency")
+    if silver.groupBy("source_system", "transaction_id").count().where("count > 1").limit(1).count():
+        raise ValueError("Silver contains duplicate transaction keys")
     monthly = silver.groupBy("month", "cost_center", "category").agg(
         F.sum("amount").alias("total_amount"), F.count("*").alias("transaction_count"))
-    if silver.agg(F.sum("amount")).first()[0] != monthly.agg(F.sum("total_amount")).first()[0]:
-        raise RuntimeError("Silver/Gold reconciliation failed")
+    source = silver.agg(F.sum("amount").alias("total"), F.count("*").alias("rows")).first()
+    target = monthly.agg(F.sum("total_amount").alias("total"), F.sum("transaction_count").alias("rows")).first()
+    if source.total != target.total or source.rows != (target.rows or 0):
+        raise RuntimeError("Silver/Gold monetary or row reconciliation failed")
     monthly.write.format("delta").mode("overwrite").save(gold_path)
     return monthly
 
@@ -143,8 +183,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with args.csv.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
-        if not set(FIELDS).issubset(reader.fieldnames or []):
-            raise ValueError("CSV schema does not satisfy the contract")
+        require_source_fields(reader.fieldnames or [])
         records = list(reader)
     print(json.dumps(run_local_batch(args.database, records, args.batch_id), indent=2))
 
