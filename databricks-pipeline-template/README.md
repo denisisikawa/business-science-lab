@@ -154,6 +154,18 @@ With Java 17 and the optional requirements installed:
 `RUN_SPARK_TESTS=1 python -m pytest tests/test_pipeline_spark.py` (set the environment
 variable using your shell). GitHub Actions defines this check on Linux.
 
+### Data Reliability quality gate
+
+[![Data Reliability](https://github.com/denisisikawa/business-science-lab/actions/workflows/data-reliability.yml/badge.svg)](https://github.com/denisisikawa/business-science-lab/actions/workflows/data-reliability.yml)
+
+CI exercises SQLite replay, raw-row disposition and exact cent reconciliation;
+checks Spark against the reference per transaction and monetary disposition; and
+validates declared engineering policy against unsafe plans. The Spark report exposes
+known BRL cents by disposition and counts unknown amounts separately. Required tests
+cannot silently skip. Each run publishes a test summary and retains JUnit evidence
+for 14 days. The job uses the last verified direct dependency versions and a timeout.
+It is not evidence of live Delta writes, cloud availability, or production SLAs.
+
 References: [Delta idempotent writes](https://docs.delta.io/delta-batch/) and
 [MERGE semantics](https://docs.delta.io/delta-update/).
 

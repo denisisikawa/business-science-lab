@@ -43,7 +43,7 @@ def normalize(row):
         if stamp.tzinfo is None:
             raise ValueError()
         result['updated_at'] = stamp.astimezone(timezone.utc).isoformat(timespec='microseconds')
-    except (KeyError, ValueError):
+    except (KeyError, ValueError, OverflowError):
         errors.append('invalid_updated_at')
     amount = None
     try:
@@ -51,6 +51,9 @@ def normalize(row):
         if not re.fullmatch(r'[+-]?\d{1,16}(?:\.\d{1,2})?', raw):
             raise ValueError()
         amount = Decimal(raw).quantize(Decimal('.01'))
+        # Signed zero is financially identical and must hash identically.
+        if amount == 0:
+            amount = Decimal('0.00')
         result['amount'] = format(amount, '.2f')
     except (KeyError, ValueError):
         errors.append('invalid_amount')
@@ -88,7 +91,8 @@ def transform_records(records):
         if any(len(hashes) > 1 for hashes in versions.values()):
             rejected.extend({**e, 'reasons': ['conflicting_version']} for e in group)
             continue
-        group.sort(key=lambda e: (-datetime.fromisoformat(e['row']['updated_at']).timestamp(), e['source_row']))
+        # ISO UTC values use fixed microsecond precision; avoid float timestamp rounding.
+        group.sort(key=lambda e: e['row']['updated_at'], reverse=True)
         winner = group[0]
         accepted.append(winner)
         for entry in group[1:]:
