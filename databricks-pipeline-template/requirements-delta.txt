@@ -1,0 +1,3 @@
+-r requirements-spark.txt
+# Delta 3.3.x is compatible with Spark 3.5.x.
+delta-spark==3.3.3
