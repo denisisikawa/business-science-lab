@@ -61,7 +61,8 @@ assert 'name="viewport"' in page, "Viewport missing"
 assert "aria-expanded" in page, "Accessible menu missing"
 assert (ROOT / "docs" / "favicon.svg").is_file(), "Favicon missing"
 allowed_hosts = {"github.com", "www.linkedin.com", "fonts.googleapis.com", "fonts.gstatic.com", "denisisikawa.github.io"}
-assert all(urlsplit(x).hostname in allowed_hosts for x in reader.outgoing), "Unexpected external link"
+allowed_reference_urls = {"https://en.seigensha.com/books/978-4-86152-247-5/"}
+assert all(urlsplit(x).hostname in allowed_hosts or x in allowed_reference_urls for x in reader.outgoing), "Unexpected external link"
 assert all((ROOT / "docs" / x).is_file() or (ROOT / "docs" / x / "index.html").is_file() for x in reader.local_files), "Missing local resource"
 scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", page)
 assert scripts, "No embedded script"
