@@ -1,9 +1,13 @@
-/* Refinement of the existing royal burgundy identity. No runtime dependencies. */
+/* Isikawa Royal Japanese — Wada #050 (imperial plum + ivory buff),
+   #337 (wine + Laelia pink), with the existing dark editorial foundation.
+   No runtime dependencies. */
 :root {
+  --imperial-plum: #4e1d4c;
+  --wine: #713b4c;
   --reading: #e5d8e0;
   --secondary: #cbb8c5;
-  --control-border: #a77890;
-  --hub: #482038;
+  --control-border: #ae829d;
+  --hub: var(--imperial-plum);
   --focus: var(--gold);
   --label-size: .875rem;
 }
@@ -164,7 +168,7 @@ html:not(.js) :is(.lang,.menu,.filters) { display: none; }
   z-index: -1;
   inset: 0 calc(50% - 50vw);
   pointer-events: none;
-  background: radial-gradient(ellipse at 80% 52%, #75304b44, transparent 47%);
+  background: radial-gradient(ellipse at 80% 52%, #4e1d4c55, transparent 47%);
 }
 .hero h1 .hero-special {
   font-family: var(--serif);
@@ -177,9 +181,9 @@ html:not(.js) :is(.lang,.menu,.filters) { display: none; }
   isolation: isolate;
   justify-self: center;
   padding: 7px;
-  border: 1px solid #e1bf8880;
+  border: 1px solid #ebd3a280;
   border-radius: 22px;
-  background: #281420;
+  background: #251525;
   box-shadow: 0 20px 60px #08040966;
 }
 .hero-portrait::before {
@@ -187,7 +191,7 @@ html:not(.js) :is(.lang,.menu,.filters) { display: none; }
   position: absolute;
   z-index: -1;
   inset: -18px 16px 16px -18px;
-  border: 1px solid #e1bf8838;
+  border: 1px solid #ebd3a238;
   border-radius: inherit;
   pointer-events: none;
 }
@@ -251,19 +255,32 @@ html:not(.js) :is(.lang,.menu,.filters) { display: none; }
 
 
 /* Sculpted editorial covers: real HTML titles, decorative responsive artwork. */
-.project-cover-sculpted { background: #140b12; border-color: #704457; }
+.project-cover-sculpted { background: #170e17; border-color: #713b4c; }
 .project-cover-sculpted::before { display: none; }
 .project-cover-sculpted .cover-layout { display: flex; flex-direction: column; aspect-ratio: auto; min-height: 0; padding: 0; gap: 0; }
 .project-cover-sculpted .cover-copy { padding: clamp(18px,4cqw,28px); gap: 10px; }
 .project-cover-sculpted .cover-title { font-size: clamp(22px,5.4cqw,34px); line-height: 1.15; letter-spacing: -.035em; }
 .project-cover-sculpted .cover-kicker { font-size: .875rem; line-height: 1.5; }
 .project-cover-sculpted .cover-footer { font-size: .875rem; line-height: 1.5; padding-top: 8px; }
-.project-cover-sculpted .cover-visual { order: -1; width: 100%; align-self: stretch; border: 0; padding: 0; border-radius: 0; background: #140b12; box-shadow: none; overflow: hidden; }
+.project-cover-sculpted .cover-visual { order: -1; width: 100%; align-self: stretch; border: 0; padding: 0; border-radius: 0; background: #170e17; box-shadow: none; overflow: hidden; }
 .project-cover-sculpted .cover-visual img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: contain; }
-.project-accordion { border-color: #704457; background: #140b12; }
-.project-accordion>summary:hover { background: #21111d; }
+.project-accordion { border-color: #713b4c; background: #170e17; }
+.project-accordion>summary:hover { background: #251525; }
 .project-accordion>summary:focus-visible { outline-offset: 4px; }
 @media(max-width:730px) {
   .project-cover-sculpted .cover-copy { padding: 18px; }
   .project-cover-sculpted .cover-title { font-size: 1.5rem; }
 }
+
+/* Royal Japanese: use the historical accents for hierarchy, not decoration. */
+.lang button[aria-pressed=true] { background: var(--imperial-plum); color: var(--cream); }
+.btn-gold, .filter[aria-pressed=true], .btn-light { background: var(--gold); color: var(--bg); }
+.filter[aria-pressed=true] { border-color: var(--gold); }
+.btn-outline, .lang, .menu { border-color: var(--control-border); }
+.project-accordion { border-color: var(--control-border); background: var(--surface); }
+.project-accordion>summary:hover { background: var(--surface2); }
+.project-accordion[open]>summary { background: var(--imperial-plum); }
+.project-cover-sculpted { border-color: var(--wine); background: var(--surface); }
+.project-summary-mark { border-color: var(--control-border); color: var(--gold); }
+.contact-card { background: linear-gradient(125deg,var(--imperial-plum),var(--surface2) 65%,var(--surface)); }
+@media(forced-colors:active) { .btn-outline,.lang,.menu,.project-accordion,.project-cover-sculpted { border-color: CanvasText; } }
