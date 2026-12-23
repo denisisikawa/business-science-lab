@@ -120,11 +120,19 @@ def transform_spark(spark, raw):
                   duplicate_or_superseded_cents=discarded_cents)
     return accepted, rejected, discarded, report
 
-def load_silver_cost(spark, bronze_path, silver_path, quarantine_path):
+def load_silver_cost(spark, bronze_path, silver_path, quarantine_path, *, policy=None,
+                     extraction_completed_at=None, evaluated_at=None):
     from delta.tables import DeltaTable
     from pyspark.sql import functions as F
     accepted, rejected, discarded, report = transform_spark(
         spark, spark.read.format("delta").load(bronze_path))
+    if policy is not None:
+        from release_policy import evaluate_release, ReleaseBlocked
+        decision = evaluate_release(report, policy, extraction_completed_at=extraction_completed_at,
+                                    evaluated_at=evaluated_at)
+        if not decision["approved"]:
+            raise ReleaseBlocked(decision)
+        report = {**report, "release_decision": decision}
     table = None
     join = "t.source_system = s.source_system AND t.transaction_id = s.transaction_id"
     if DeltaTable.isDeltaTable(spark, silver_path):
@@ -174,6 +182,23 @@ def build_gold_aggregates(spark, silver_path, gold_path):
         raise RuntimeError("Silver/Gold monetary or row reconciliation failed")
     monthly.write.format("delta").mode("overwrite").save(gold_path)
     return monthly
+
+def release_delta_snapshot(spark, bronze_path, silver_path, quarantine_path, gold_path, *,
+                           policy, extraction_completed_at, evaluated_at):
+    """Supported controlled release entry point; low-level functions remain reusable.
+
+    Caller must supply the trusted completion timestamp for the immutable Bronze
+    snapshot and serialize writers. Cross-table Delta commits are not atomic.
+    """
+    from release_policy import ReleasePolicy
+    if not isinstance(policy, ReleasePolicy):
+        raise ValueError("Explicit release policy required")
+    _, report = load_silver_cost(spark, bronze_path, silver_path, quarantine_path,
+                                 policy=policy, extraction_completed_at=extraction_completed_at,
+                                 evaluated_at=evaluated_at)
+    monthly = build_gold_aggregates(spark, silver_path, gold_path)
+    return monthly, report
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
