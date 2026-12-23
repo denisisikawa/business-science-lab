@@ -1,5 +1,6 @@
 """Actual OSS Delta log and MERGE integration, with synthetic local snapshots."""
 import os
+import json
 from decimal import Decimal
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -74,10 +75,11 @@ def test_delta_medallion_replay_revision_quarantine_and_gold(tmp_path):
             return [DeltaTable.forPath(spark, path).history(1).first().version
                     for path in (silver, quarantine, gold)]
         before = versions()
-        with pytest.raises(ReleaseBlocked, match="stale_snapshot"):
+        with pytest.raises(ReleaseBlocked, match="stale_snapshot") as blocked:
             pipeline.release_delta_snapshot(spark, bronze, silver, quarantine, gold,
                 policy=policy, extraction_completed_at=now-timedelta(hours=2), evaluated_at=now)
-        assert versions() == before and published() == expected
+        after_block = versions()
+        assert after_block == before and published() == expected
         _, release = pipeline.release_delta_snapshot(spark, bronze, silver, quarantine, gold,
             policy=policy, extraction_completed_at=now-timedelta(minutes=10), evaluated_at=now)
         assert release["release_decision"]["approved"]
@@ -97,5 +99,24 @@ def test_delta_medallion_replay_revision_quarantine_and_gold(tmp_path):
             pipeline.load_silver_cost(spark, bronze, silver, quarantine)
         assert current()["T1"] == Decimal("120.00")
         assert published() == expected
+        final_gold = published()
+        evidence = {
+            "schema_version": "1.0.0",
+            "scope": "synthetic-local-oss-delta",
+            "initial_reconciliation": report,
+            "approved_release": release,
+            "blocked_release": blocked.value.decision,
+            "unchanged_table_versions_after_block": after_block == before,
+            "gold_groups": len(final_gold),
+            "gold_total_cents": sum(int(total * 100) for total, count in final_gold.values()),
+            "gold_transaction_count": sum(count for total, count in final_gold.values()),
+        }
+        # Test the serialization even when running outside CI. Export only
+        # aggregate synthetic metrics, never raw rows or transaction identifiers.
+        encoded = json.dumps(evidence, indent=2, sort_keys=True, allow_nan=False)
+        assert json.loads(encoded) == evidence
+        destination = os.getenv("DELTA_EVIDENCE_PATH")
+        if destination:
+            Path(destination).write_text(encoded + "\n", encoding="utf-8")
     finally:
         spark.stop()
