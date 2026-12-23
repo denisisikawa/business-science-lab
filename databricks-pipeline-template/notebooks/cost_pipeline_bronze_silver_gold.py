@@ -42,6 +42,8 @@ def transform_spark(spark, raw):
     if missing:
         raise ValueError("Missing source fields: " + ", ".join(sorted(missing)))
     spark.conf.set("spark.sql.session.timeZone", "UTC")
+    # Decimal overflow must fail instead of silently becoming NULL.
+    spark.conf.set("spark.sql.ansi.enabled", "true")
     # Make the pure row contract available to Python workers.
     spark.sparkContext.addPyFile(str(HERE / "pipeline_contract.py"))
     schema = T.StructType([T.StructField("record", T.MapType(T.StringType(), T.StringType())),
@@ -74,16 +76,31 @@ def transform_spark(spark, raw):
         F.col("_parsed.known_amount").alias("amount"), F.col("_row_hash").alias("row_hash"),
         F.to_json(F.struct(*(F.col(c) for c in raw.columns))).alias("source_record"))
     discarded = ranked.where("_rank > 1")
-    # Counts include duplicates/older versions; all malformed amounts remain visible.
-    report = {"input_rows": raw.count(), "accepted_rows": accepted.count(),
-              "rejected_rows": rejected.count(), "duplicate_or_superseded_rows": discarded.count()}
-    if report["input_rows"] != sum(report[k] for k in ("accepted_rows", "rejected_rows", "duplicate_or_superseded_rows")):
+    # One aggregate per disposition: exact BRL cents, and explicit unknown amounts.
+    def metrics(frame):
+        amount = F.col("_parsed.known_amount")
+        result = frame.agg(F.count("*").alias("rows"),
+                           F.count(amount).alias("known_rows"),
+                           F.sum(amount).alias("amount")).first()
+        if result.known_rows and result.amount is None:
+            raise RuntimeError("Known amount sum unexpectedly NULL")
+        return result.rows, result.rows - result.known_rows, int((result.amount or 0) * 100)
+
+    input_rows, unknown, input_cents = metrics(staged)
+    accepted_rows, accepted_unknown, accepted_cents = metrics(winners)
+    rejected_rows, rejected_unknown, rejected_cents = metrics(rejected)
+    discarded_rows, discarded_unknown, discarded_cents = metrics(discarded)
+    if raw.count() != input_rows or input_rows != accepted_rows + rejected_rows + discarded_rows:
         raise RuntimeError("Input row reconciliation failed")
-    def total(frame):
-        value = frame.agg(F.sum("_parsed.known_amount").alias("amount")).first()["amount"]
-        return value or 0
-    if total(staged) != total(winners) + total(rejected) + total(discarded):
+    if input_cents != accepted_cents + rejected_cents + discarded_cents:
         raise RuntimeError("Known input amount reconciliation failed")
+    if unknown != rejected_unknown or accepted_unknown or discarded_unknown:
+        raise RuntimeError("Unknown amount reconciliation failed")
+    report = dict(input_rows=input_rows, accepted_rows=accepted_rows,
+                  rejected_rows=rejected_rows, duplicate_or_superseded_rows=discarded_rows,
+                  unknown_amount_rows=unknown, known_input_cents=input_cents,
+                  accepted_cents=accepted_cents, rejected_cents=rejected_cents,
+                  duplicate_or_superseded_cents=discarded_cents)
     return accepted, rejected, discarded, report
 
 def load_silver_cost(spark, bronze_path, silver_path, quarantine_path):
